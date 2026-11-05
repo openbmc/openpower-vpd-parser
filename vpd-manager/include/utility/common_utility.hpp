@@ -594,7 +594,7 @@ inline void deleteDirectory(const std::filesystem::path& path,
     {
         errCode = error_code::STANDARD_EXCEPTION;
         Logger::getLoggerInstance()->logMessage(std::format(
-            "Exception occured while traversing directory {}, error : {}",
+            "Exception occurred while traversing directory {}, error : {}",
             path.string(), ex.what()));
     }
 }
