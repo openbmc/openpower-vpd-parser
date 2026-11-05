@@ -691,7 +691,7 @@ inline bool updatePresenceTagOutput(const bool tagProcessingRes,
         // that case the condition will fail. So the failed tag will be filled
         // by the tag which actually failed.
         // ii) IF presence was called in the flow and was the first tag to fail
-        // then this condition will hold and the failed tag should be explicity
+        // then this condition will hold and the failed tag should be explicitly
         // updated with gpiopresence.
         if (result.m_failedTag.empty())
         {
