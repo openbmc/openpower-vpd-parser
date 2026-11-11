@@ -164,6 +164,45 @@ class Worker
         const std::string& i_eepromFilePath) noexcept;
 
     /**
+     * @brief Attempt VPD collection from the redundant EEPROM (if any).
+     *
+     * Used when VPD could not be collected from the primary EEPROM, either
+     * because it doesn't exist (i_isPrimaryPresent = false) or because its
+     * parsing failed (i_isPrimaryPresent = true).
+     *
+     * Outcomes:
+     * - primary absent, redundant absent / not configured: FRU is absent,
+     *   returns without error and without a journal log.
+     * - primary absent, redundant parsing failed: logs the redundant EEPROM
+     *   failure to the journal and throws.
+     * - primary absent, redundant parsed: logs the primary EEPROM failure to
+     *   the journal and returns.
+     * - primary present but failed, redundant absent / not configured: logs
+     *   the primary EEPROM failure to the journal and throws.
+     * - primary present but failed, redundant parsing failed: logs the failure
+     *   of each EEPROM to the journal and throws.
+     * - primary present but failed, redundant parsed: logs the primary EEPROM
+     *   failure to the journal and returns.
+     *
+     * @param[in] i_configJsonObj - Config JSON object.
+     * @param[in] i_dbusObjPath - Inventory D-Bus object path of the FRU.
+     * @param[in] i_fruPath - Primary EEPROM path of the FRU.
+     * @param[in] i_isPrimaryPresent - true if primary EEPROM exists but its
+     * parsing failed, false if it is absent.
+     * @param[in] i_reason - Reason for failure to collect from primary EEPROM.
+     * @param[out] o_parsedVpd - Parsed VPD from the redundant EEPROM.
+     * @param[out] o_fruPresenceState - Presence state of the FRU.
+     *
+     * @throw FirmwareException, EepromException
+     */
+    void collectFromRedundantEeprom(
+        const nlohmann::json& i_configJsonObj,
+        const sdbusplus::object_path& i_dbusObjPath,
+        const std::string& i_fruPath, const bool i_isPrimaryPresent,
+        const std::string& i_reason, types::VPDMapVariant& o_parsedVpd,
+        bool& o_fruPresenceState);
+
+    /**
      * @brief An API to parse and publish a FRU VPD over D-Bus.
      *
      * Note: This API will handle all the exceptions internally and will return
