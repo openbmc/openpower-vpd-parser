@@ -164,6 +164,40 @@ class Worker
         const std::string& i_eepromFilePath) noexcept;
 
     /**
+     * @brief Attempt VPD collection from the redundant EEPROM (if any).
+     *
+     * Used when VPD could not be collected from the primary EEPROM, either
+     * because it doesn't exist (i_isPrimaryPresent = false) or because its
+     * parsing failed (i_isPrimaryPresent = true).
+     *
+     * Outcomes:
+     * - primary absent, redundant absent / not configured: FRU is absent,
+     *   returns success.
+     * - primary absent, redundant parsing failed: returns error.
+     * - primary absent, redundant parsed: returns success.
+     * - primary present but failed, redundant absent / not configured: returns
+     *   error.
+     * - primary present but failed, redundant parsing failed: returns error.
+     * - primary present but failed, redundant parsed: returns success.
+     *
+     * Note: This API does not log. Logging is the responsibility of the
+     * caller.
+     *
+     * @param[in] i_configJsonObj - Config JSON object.
+     * @param[in] i_fruPath - Primary EEPROM path of the FRU.
+     * @param[in] i_isPrimaryPresent - true if primary EEPROM exists but its
+     * parsing failed, false if it is absent.
+     * @param[out] o_parsedVpd - Parsed VPD from the redundant EEPROM.
+     * @param[out] o_fruPresenceState - Presence state of the FRU.
+     *
+     * @return On success returns void, otherwise returns error code.
+     */
+    std::expected<void, error_code> collectFromRedundantEeprom(
+        const nlohmann::json& i_configJsonObj, const std::string& i_fruPath,
+        const bool i_isPrimaryPresent, types::VPDMapVariant& o_parsedVpd,
+        bool& o_fruPresenceState);
+
+    /**
      * @brief An API to parse and publish a FRU VPD over D-Bus.
      *
      * Note: This API will handle all the exceptions internally and will return

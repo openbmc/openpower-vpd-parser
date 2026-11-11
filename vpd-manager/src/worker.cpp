@@ -1537,8 +1537,51 @@ std::expected<void, error_code> Worker::collectSingleFruVpd(
 
         // Parse VPD
         bool l_fruPresenceState = false;
-        types::VPDMapVariant l_parsedVpd =
-            parseVpdFile(i_configJsonObj, l_fruPath, false, l_fruPresenceState);
+        types::VPDMapVariant l_parsedVpd;
+
+        bool l_primaryParseFailed{false};
+        std::string l_primaryFailureReason{};
+
+        try
+        {
+            l_parsedVpd = parseVpdFile(i_configJsonObj, l_fruPath, false,
+                                       l_fruPresenceState);
+        }
+        catch (const std::exception& l_primaryParseException)
+        {
+            l_primaryParseFailed = true;
+            l_primaryFailureReason =
+                EventLogger::getErrorMsg(l_primaryParseException);
+        }
+
+        // Primary EEPROM is either present but failed to parse, or absent
+        // (file doesn't exist or GPIO reports FRU as not present).
+        if (l_primaryParseFailed ||
+            std::holds_alternative<std::monostate>(l_parsedVpd))
+        {
+            if (l_primaryParseFailed)
+            {
+                m_logger->logMessage(std::format(
+                    "Primary EEPROM VPD collection failed for [{}], reason [{}]",
+                    std::string{i_dbusObjPath}, l_primaryFailureReason));
+            }
+
+            const auto l_redundantResult = collectFromRedundantEeprom(
+                i_configJsonObj, l_fruPath, l_primaryParseFailed, l_parsedVpd,
+                l_fruPresenceState);
+
+            if (!l_redundantResult)
+            {
+                // Propagate failure to the catch block below, which handles
+                // the FRU collection failure.
+                throw std::runtime_error(std::format(
+                    "Redundant EEPROM VPD collection failed for [{}], primary EEPROM status [{}], error : {}",
+                    std::string{i_dbusObjPath},
+                    l_primaryParseFailed ? l_primaryFailureReason
+                                         : "primary EEPROM is absent",
+                    commonUtility::getErrCodeMsg(l_redundantResult.error())));
+            }
+        }
 
         if (isPresentPropertyHandlingRequired(
                 i_configJsonObj["frus"][l_fruPath].at(0)))
@@ -1725,6 +1768,30 @@ bool Worker::processRedundantPreAction(
             PlaceHolder::COLLECTION);
     }
     return false;
+}
+
+std::expected<void, error_code> Worker::collectFromRedundantEeprom(
+    [[maybe_unused]] const nlohmann::json& i_configJsonObj,
+    [[maybe_unused]] const std::string& i_fruPath,
+    [[maybe_unused]] const bool i_isPrimaryPresent,
+    [[maybe_unused]] types::VPDMapVariant& o_parsedVpd,
+    [[maybe_unused]] bool& o_fruPresenceState)
+{
+    try
+    {
+        /* @todo:
+        - try to get redundant EEPROM path for given FRU
+        - if no redundant EEPROM is configured, return success early
+        - else attempt to parse the VPD from redundant EEPROM
+        - return appropriate error code on failure
+        */
+    }
+    catch (const std::exception&)
+    {
+        return std::unexpected(error_code::STANDARD_EXCEPTION);
+    }
+
+    return {};
 }
 
 std::tuple<bool, std::string> Worker::collectFruVpd(
