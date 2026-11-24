@@ -56,7 +56,8 @@ enum error_code
     INVALID_VALUE_READ_FROM_DBUS,
     INVALID_VALUE_READ_FROM_EEPROM,
     RECORD_NOT_FOUND,
-    VPD_COLLECTION_NOT_ALLOWED
+    VPD_COLLECTION_NOT_ALLOWED,
+    VPD_DELETION_NOT_ALLOWED
 };
 
 const std::unordered_map<int, std::string> errorCodeMap = {
@@ -114,7 +115,8 @@ const std::unordered_map<int, std::string> errorCodeMap = {
     {error_code::INVALID_INVENTORY_PATH, "Invalid inventory path."},
     {error_code::SERVICE_RUNNING, "Service is running"},
     {error_code::SERVICE_NOT_RUNNING, "Service is not running"},
-    {error_code::VPD_COLLECTION_NOT_ALLOWED, "VPD collection is not allowed"}};
+    {error_code::VPD_COLLECTION_NOT_ALLOWED, "VPD collection is not allowed"},
+    {error_code::VPD_DELETION_NOT_ALLOWED, "VPD deletion is not allowed"}};
 
 /**
  * @brief Helper to throw an sdbusplus error of the given type.
@@ -132,6 +134,10 @@ template <typename T>
  * sdbusplus error.
  */
 inline const std::unordered_map<int, void (*)()> errorCodeToDbusErrorMap = {
+    // Invalid input parameter
+    {error_code::INVALID_INPUT_PARAMETER,
+     &throwErrorOfType<types::DbusInvalidArgument>},
+
     // Resource / Path not found
     {error_code::FRU_PATH_NOT_FOUND,
      &throwErrorOfType<types::DbusResourceNotFound>},

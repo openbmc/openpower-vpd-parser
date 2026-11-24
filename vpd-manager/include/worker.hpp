@@ -94,11 +94,10 @@ class Worker
      * invoked during concurrent maintenance flow. Default value is considered
      * as true.
      *
-     * @throw std::runtime_error if given input path is empty.
      */
-    void deleteFruVpd(const nlohmann::json& i_configJsonObj,
-                      const std::string& i_dbusObjPath,
-                      const bool i_isCMFlow = true);
+    std::expected<void, error_code> deleteFruVpd(
+        const nlohmann::json& i_configJsonObj, const std::string& i_dbusObjPath,
+        const bool i_isCMFlow = true) noexcept;
 
     /**
      * @brief Collect single FRU VPD
