@@ -564,7 +564,7 @@ void Manager::collectSingleFruVpd(const sdbusplus::object_path& i_dbusObjPath,
         m_logger->logMessage(
             "Currently VPD CollectionStatus is not completed. Cannot perform single FRU VPD collection for " +
             std::string(i_dbusObjPath));
-        return;
+        throw types::DbusNotAllowed();
     }
 
     const auto l_configJsonResult =
@@ -576,13 +576,30 @@ void Manager::collectSingleFruVpd(const sdbusplus::object_path& i_dbusObjPath,
             "Failed to get JSON for path {}. Error: {}, can't collect VPD.",
             std::string(i_dbusObjPath),
             commonUtility::getErrCodeMsg(l_configJsonResult.error())));
+
+        commonUtility::throwDbusError(l_configJsonResult.error());
+
+        // if no sdbusplus exception was thrown, return from here. Error has
+        // already been logged.
         return;
     }
 
-    /* @todo: read error code returned by
+    /* read error code returned by
     collectSingleFruVpd and throw appropriate exception to D-Bus caller.*/
-    [[maybe_unused]] const auto l_collectResult = Worker{}.collectSingleFruVpd(
+    const auto l_collectResult = Worker{}.collectSingleFruVpd(
         l_configJsonResult.value().get(), i_dbusObjPath, i_isCMFlow);
+
+    if (!l_collectResult)
+    {
+        commonUtility::throwDbusError(l_collectResult.error());
+
+        // Reached only if the error code is unmapped and no exception was
+        // thrown.
+        m_logger->logMessage(
+            std::format("Error [{}] while collecting VPD for path {}.",
+                        commonUtility::getErrCodeMsg(l_collectResult.error()),
+                        std::string(i_dbusObjPath)));
+    }
 }
 
 void Manager::deleteSingleFruVpd(const sdbusplus::object_path& i_dbusObjPath,
