@@ -153,6 +153,8 @@ using DbusInvalidArgument =
     sdbusplus::xyz::openbmc_project::Common::Error::InvalidArgument;
 using DbusNotAllowed = sdbusplus::xyz::openbmc_project::Common::Error::NotAllowed;
 using InternalFailure = sdbusplus::xyz::openbmc_project::Common::Error::InternalFailure;
+using DbusResourceNotFound =
+    sdbusplus::xyz::openbmc_project::Common::Error::ResourceNotFound;
 
 using InvalidArgument = phosphor::logging::xyz::openbmc_project::Common::InvalidArgument;
 
