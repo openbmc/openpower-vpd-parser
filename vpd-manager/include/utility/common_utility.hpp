@@ -61,6 +61,26 @@ inline std::string getErrCodeMsg(const uint16_t& errCode)
     return std::string{};
 }
 
+/**
+ * @brief API to throw the sdbusplus error corresponding to a vpd::error_code.
+ *
+ * @param[in] errCode - vpd error code.
+ *
+ * @throw types::DbusNotAllowed or types::DbusResourceNotFound
+ * as per errorCodeToDbusErrorMap.
+ */
+inline void throwDbusError(const error_code errCode)
+{
+    const auto it = errorCodeToDbusErrorMap.find(errCode);
+    if (it != errorCodeToDbusErrorMap.end())
+    {
+        it->second();
+    }
+
+    // for unmapped, internal errors do not throw exception as they are handled internally
+    return;
+}
+
 /** @brief Return the hex representation of the incoming byte.
  *
  * @param [in] aByte - The input byte.
