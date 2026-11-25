@@ -245,9 +245,11 @@ void VpdToolHelp::printValidateRedundantEepromHelp() const noexcept
         errTable.addColumn("Description", 38);
 
         const types::TableInputData errData = {
+            {"-1",
+             "Data mismatch detected between primary and redundant eeproms"},
             {"-2", "Invalid input parameter"},
             {"-5", "D-Bus call failed"},
-            {"-13", "Received invalid data type value from DBus"},
+            {"-8", "Standard exception"},
             {"-14", "Operation is not allowed"}};
 
         errTable.print(errData);
