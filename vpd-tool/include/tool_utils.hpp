@@ -787,25 +787,25 @@ inline std::expected<std::string, ErrorCode> readValueFromFile(
  * This API queries Phosphor Chassis State Manager to know whether
  * chassis is powered off.
  *
- * @return true if chassis is powered off, false otherwise.
+ * @return On success true/false based on power state, corresponding error code in case of failure.
  */
-inline bool isChassisPowerOff()
+inline std::expected<bool, ErrorCode> isChassisPowerOff()
 {
     try
     {
         // ToDo: Handle in case system has multiple chassis
-        auto l_powerState = readDbusProperty(
+        auto l_powerStateRes = readDbusProperty(
             constants::chassisStateManagerService,
             constants::chassisStateManagerObjectPath,
             constants::chassisStateManagerInfName, "CurrentPowerState");
 
-        if (!l_powerState.has_value())
+        if (!l_powerStateRes.has_value())
         {
-            return false;
+            return std::unexpected(l_powerStateRes.error());
         }
 
         if (auto l_curPowerState =
-                std::get_if<std::string>(&l_powerState.value());
+                std::get_if<std::string>(&l_powerStateRes.value());
             l_curPowerState &&
             ("xyz.openbmc_project.State.Chassis.PowerState.Off" ==
              *l_curPowerState))
@@ -813,10 +813,10 @@ inline bool isChassisPowerOff()
             return true;
         }
     }
-    catch (const std::exception& l_ex)
+    catch (const sdbusplus::exception::internal_exception& l_ex)
     {
-        // Todo: Enale log when verbose is enabled
-        std::cerr << l_ex.what() << std::endl;
+        std::cerr << "Failed to read current power state, error : " << l_ex.what() << std::endl;
+        return std::unexpected(ErrorCode::DBUS_CALL_FAILED);
     }
     return false;
 }
@@ -1348,6 +1348,40 @@ inline std::expected<bool, ErrorCode> setAndValidateUbootVar(
                    i_ubootVariable, i_ubootVariableValue, l_ex.what())
             << std::endl;
         return std::unexpected(ErrorCode::STANDARD_EXCEPTION);
+    }
+}
+
+/**
+ * @brief API to trigger VPD collection for all FRUs.
+ *
+ * This API calls the VPD Manager's CollectAllFRUVPD method to trigger
+ * multi-threaded VPD collection for all FRUs in the system.
+ *
+ * @return On success, true/false based on whether collection was triggered.
+ * Corresponding error code in case of failure.
+ */
+inline std::expected<bool, ErrorCode> collectAllFruVpd() noexcept
+{
+    try
+    {
+        auto l_bus = sdbusplus::bus::new_default();
+        auto l_method = l_bus.new_method_call(
+            constants::vpdManagerService, constants::vpdManagerObjectPath,
+            constants::vpdManagerInfName, "CollectAllFRUVPD");
+
+        auto l_result = l_bus.call(l_method);
+
+        bool l_isCollectionTriggered = false;
+        l_result.read(l_isCollectionTriggered);
+
+        return l_isCollectionTriggered;
+    }
+    catch (const sdbusplus::exception::internal_exception& l_ex)
+    {
+        std::cerr << std::format(
+            "Failed to call CollectAllFRUVPD API from D-Bus, error: {}.\n",
+            l_ex.what());
+        return std::unexpected(ErrorCode::DBUS_CALL_FAILED);
     }
 }
 } // namespace utils

@@ -96,4 +96,53 @@ int Validator::validate(
                                 keywordOption, keywordName, fileOption,
                                 filePath, chassisOption, chassisId);
 }
+
+int Validator::validateForceResetOperation() const noexcept
+{
+    const auto fieldMode =
+        utils::readUbootVariableValue(constants::ubootVarFieldMode);
+
+    if (fieldMode && (*fieldMode == "true"))
+    {
+        std::cerr
+            << "Force reset operation is not allowed in field mode."
+            << std::endl;
+        return static_cast<int>(ErrorCode::NOT_ALLOWED);
+    }
+
+    const auto chassisPowerStateRes = utils::isChassisPowerOff();
+
+    if (!chassisPowerStateRes.has_value())
+    {
+        return static_cast<int>(chassisPowerStateRes.error());
+    }
+
+    if (chassisPowerStateRes.value())
+    {
+        return constants::SUCCESS;
+    }
+
+    std::cout
+        << "WARNING: Chassis is currently in power on state.\n"
+        << "Triggering force reset at this stage will not collect processors\n"
+        << "and DIMMs and their data will be lost. This can lead to undefined\n"
+        << "behavior.\n"
+        << "Do you want to continue? [yes/no]: ";
+
+    constexpr auto MAX_CONFIRMATION_STR_LENGTH{3};
+    std::string confirmation{};
+    std::cin >> std::setw(MAX_CONFIRMATION_STR_LENGTH) >> confirmation;
+
+    if (confirmation != "yes")
+    {
+        std::cout << "Force reset operation aborted by user." << std::endl;
+        return static_cast<int>(ErrorCode::NOT_ALLOWED);
+    }
+
+    std::cout
+        << "WARNING: Force reset triggered while chassis is in power on state."
+        << std::endl;
+
+    return constants::SUCCESS;
+}
 } // namespace vpd

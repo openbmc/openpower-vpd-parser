@@ -47,6 +47,23 @@ class Validator
                  const std::string& filePath, const CLI::Option* chassisOption,
                  const std::optional<int>& chassisId) const;
 
+    /**
+     * @brief Validates whether a force reset operation is safe to proceed.
+     *
+     * Operation is not allowed when:
+     * - System is in field mode (U-Boot variable fieldmode=true).
+     * - Chassis is powered on and user declines the confirmation prompt.
+     *
+     * When chassis is powered on, the user is warned that processors and DIMMs
+     * will not be collected, their data will be lost, and undefined behavior may
+     * result. If the user confirms, a warning is logged to the journal and the
+     * operation proceeds.
+     *
+     * @return SUCCESS if the operation is allowed to proceed, otherwise returns
+     * the appropriate error code.
+     */
+    int validateForceResetOperation() const noexcept;
+
   private:
     /**
      * @brief Checks if the VPD collection is currently in progress.

@@ -12,32 +12,6 @@
 #include <iostream>
 
 /**
- * @brief Resets the VPD on DBus for all the Frus.
- *
- * API clears the inventory persisted data and restarts the phosphor inventory
- * manager(PIM) DBus service and the VPD manager service. VPD manager service
- * collects the VPD for all the FRU's listed on the system config JSON and calls
- * PIM to publish VPD on DBus.
- *
- * Note: Force reset only happens if chassis is powered off.
- *
- * @return On success returns 0, otherwise returns -1.
- */
-int forceReset()
-{
-    if (vpd::utils::isChassisPowerOff())
-    {
-        vpd::VpdTool l_vpdToolObj;
-        return l_vpdToolObj.resetVpdOnDbus();
-    }
-
-    std::cerr
-        << "The chassis power state is not Off. Force reset operation is not allowed."
-        << std::endl;
-    return vpd::constants::FAILURE;
-}
-
-/**
  * @brief API to perform manufacturing clean.
  *
  * @param[in] i_mfgCleanConfirmFlag - Confirmation flag to perform manufacturing
@@ -269,6 +243,10 @@ int main(int argc, char** argv)
                       "Dump specific properties of an inventory object")
             ->needs(l_objectOption);
 
+    auto l_forceResetFlag = l_app.add_flag(
+        "--forceReset, -f, -F",
+        "Force collect for hardware. CAUTION: Developer only option.");
+
 #if 0
     auto l_fixSystemVpdFlag = l_app.add_flag(
         "--fixSystemVPD",
@@ -284,10 +262,6 @@ int main(int argc, char** argv)
     auto l_mfgCleanSyncBiosAttributesFlag = l_app.add_flag(
         "--syncBiosAttributes, -s",
         "Using this flag with --mfgClean option, Syncs the BIOS attribute related keywords from BIOS Config Manager service instead resetting keyword's value to default value");
-
-    auto l_forceResetFlag = l_app.add_flag(
-        "--forceReset, -f, -F",
-        "Force collect for hardware. CAUTION: Developer only option.");
 #endif
 
     try
@@ -383,6 +357,18 @@ int main(int argc, char** argv)
         return l_vpdToolObj.dumpObject(l_vpdPath);
     }
 
+    if (!l_forceResetFlag->empty())
+    {
+        if (auto l_rc = l_validator.validateForceResetOperation();
+                l_rc != vpd::constants::SUCCESS)
+        {
+            return l_rc;
+        }
+
+        vpd::VpdTool l_vpdToolObj; 
+        return l_vpdToolObj.resetVpdOnDbus();
+    }
+
 #if 0
     if (!l_fixSystemVpdFlag->empty())
     {
@@ -394,11 +380,6 @@ int main(int argc, char** argv)
     {
         return doMfgClean(l_mfgCleanConfirmFlag,
                           l_mfgCleanSyncBiosAttributesFlag);
-    }
-
-    if (!l_forceResetFlag->empty())
-    {
-        return forceReset();
     }
 #endif
 

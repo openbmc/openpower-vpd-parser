@@ -361,11 +361,10 @@ class VpdTool
      * @brief Resets the VPD on DBus for all the Frus.
      *
      * API clears the inventory persisted data and restarts the phosphor
-     * inventory manager(PIM) DBus service and the VPD manager service. VPD
-     * manager service collects the VPD for all the FRU's listed on the system
-     * config JSON and calls PIM to publish VPD on DBus.
+     * inventory manager(PIM) DBus service and calls CollectAllFruVpd API
+     * exposed under vpd-manager service to perform VPD collection.
      *
-     * @return On success returns 0, otherwise returns -1.
+     * @return On success returns 0, corresponding error code in case of error.
      */
     int resetVpdOnDbus();
 

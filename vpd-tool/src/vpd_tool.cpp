@@ -1600,67 +1600,10 @@ int VpdTool::handleMoreOption(
 
 int VpdTool::resetVpdOnDbus()
 {
-    // ToDo: Limit this function to lab mode only.
-
     int l_rc = constants::FAILURE;
     try
     {
-        std::string l_vpdManagerStopCmd(
-            "systemctl stop " + std::string(constants::vpdManagerProcessName));
-
-        std::cout << std::flush;
-        if (auto l_rc = std::system(l_vpdManagerStopCmd.c_str()); l_rc != 0)
-        {
-            std::cerr << "Failed to stop " << constants::vpdManagerProcessName
-                      << " service. Return code [" << l_rc << "]. Exiting."
-                      << std::endl;
-            return l_rc;
-        }
-
-        std::string l_vpdServiceIsActiveCmd(
-            "systemctl is-active --quiet " +
-            std::string(constants::vpdManagerProcessName));
-
-        std::cout << std::flush;
-        if (auto l_rc = std::system(l_vpdServiceIsActiveCmd.c_str()); l_rc == 0)
-        {
-            std::cerr
-                << constants::vpdManagerProcessName
-                << " service is still active, can't proceed further. Return code ["
-                << l_rc << "]. Exiting." << std::endl;
-            return l_rc;
-        }
-
         std::error_code l_ec;
-        if (std::filesystem::exists(INVENTORY_JSON_SYM_LINK, l_ec) &&
-            !std::filesystem::remove(INVENTORY_JSON_SYM_LINK, l_ec))
-        {
-            std::cerr
-                << "Error occurred while removing the system inventory JSON sym link ["
-                << INVENTORY_JSON_SYM_LINK << "]." << std::endl;
-
-            if (l_ec)
-            {
-                std::cerr << "Reason: " << l_ec.message() << std::endl;
-            }
-
-            std::string l_vpdManagerStartCmd(
-                "systemctl start " +
-                std::string(constants::vpdManagerProcessName));
-
-            std::cout << std::flush;
-            if (auto l_rc = std::system(l_vpdManagerStartCmd.c_str());
-                l_rc != 0)
-            {
-                std::cerr << "Failed to start "
-                          << constants::vpdManagerProcessName
-                          << " service. Return code [" << l_rc << "]. Exiting."
-                          << std::endl
-                          << "Reboot BMC to recover the system." << std::endl;
-            }
-            return l_rc;
-        }
-
         if (static_cast<std::uintmax_t>(-1) ==
             std::filesystem::remove_all(constants::pimPersistPath, l_ec))
         {
@@ -1706,45 +1649,20 @@ int VpdTool::resetVpdOnDbus()
             return l_rc;
         }
 
-        std::string l_vpdManagerStartCmd(
-            "systemctl start " + std::string(constants::vpdManagerProcessName));
+        const auto l_collectAllFruVpdRes = utils::collectAllFruVpd();
 
-        std::cout << std::flush;
-        if (auto l_rc = std::system(l_vpdManagerStartCmd.c_str()); l_rc != 0)
+        if (!l_collectAllFruVpdRes.has_value())
         {
-            std::cerr << "Failed to start " << constants::vpdManagerProcessName
-                      << " service. Return code [" << l_rc << "]. Exiting."
-                      << std::endl
-                      << "Reboot BMC to recover the system." << std::endl;
-            return l_rc;
+            return static_cast<int>(l_collectAllFruVpdRes.error());
         }
 
-        std::cout << std::flush;
-        if (auto l_rc = std::system(l_vpdServiceIsActiveCmd.c_str()); l_rc != 0)
+        if (!l_collectAllFruVpdRes.value())
         {
-            std::cerr << constants::vpdManagerProcessName
-                      << " service is not active. Return code [" << l_rc
-                      << "]. Exiting." << std::endl
-                      << "Reboot BMC to recover the system." << std::endl;
-            return l_rc;
+            std::cerr << "Failed to trigger collect all FRU VPD" << std::endl;
+            return constants::FAILURE;
         }
 
-        std::string l_waitVpdParserStartCmd(
-            "systemctl restart " +
-            std::string(constants::waitVpdParserProcessName));
-
-        std::cout << std::flush;
-        if (auto l_rc = std::system(l_waitVpdParserStartCmd.c_str()); l_rc != 0)
-        {
-            std::cerr << "Failed to start "
-                      << constants::waitVpdParserProcessName
-                      << " service. Return code [" << l_rc << "]. Exiting."
-                      << std::endl
-                      << "Reboot BMC to recover the system." << std::endl;
-            return l_rc;
-        }
-
-        l_rc = constants::SUCCESS;
+        return constants::SUCCESS;
     }
     catch (const std::exception& l_ex)
     {
