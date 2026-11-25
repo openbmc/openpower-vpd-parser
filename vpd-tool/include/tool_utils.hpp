@@ -269,15 +269,10 @@ inline std::expected<types::DbusVariantType, ErrorCode> readKeywordFromHardware(
  *
  * @return - true if validation succeeds, false otherwise
  *
- * @throw sdbusplus::exception::SdBusError, std::runtime_error
+ * @throw sdbusplus::exception::SdBusError
  */
 inline bool validateRedundantEeprom(const std::string& i_fruPath)
 {
-    if (i_fruPath.empty())
-    {
-        throw std::runtime_error("Empty EEPROM path");
-    }
-
     auto l_bus = sdbusplus::bus::new_default();
 
     auto l_method = l_bus.new_method_call(
