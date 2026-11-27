@@ -539,44 +539,79 @@ inline std::expected<types::BinaryVector, ErrorCode> convertToBinary(
  *
  * @param[in] i_pathToJson - Path to JSON.
  *
- * @return Parsed JSON, throws exception in case of error.
- *
- * @throw std::runtime_error
+ * @return On success, parsed JSON, corresponding error code on failure.
  */
-inline nlohmann::json getParsedJson(const std::string& i_pathToJson)
+inline std::expected<nlohmann::json, ErrorCode> getParsedJson(
+    const std::string& i_pathToJson)
 {
     if (i_pathToJson.empty())
     {
-        throw std::runtime_error("Path to JSON is missing");
+        std::cerr << "Path to JSON is missing" << std::endl;
+        return std::unexpected(ErrorCode::INVALID_INPUT_PARAMETER);
     }
 
     std::error_code l_ec;
     if (!std::filesystem::exists(i_pathToJson, l_ec))
     {
-        std::string l_message{
-            "file system call failed for file: " + i_pathToJson};
-
         if (l_ec)
         {
-            l_message += ", error: " + l_ec.message();
+            std::cerr
+                << std::format(
+                       "Filesystem call \"exists\" failed for file [{}], reason: {}",
+                       i_pathToJson, l_ec.message())
+                << std::endl;
+            return std::unexpected(ErrorCode::FILE_SYSTEM_ERROR);
         }
-        throw std::runtime_error(l_message);
+
+        std::cerr << "File not found: " << i_pathToJson << std::endl;
+        return std::unexpected(ErrorCode::FILE_NOT_FOUND);
     }
 
-    if (std::filesystem::is_empty(i_pathToJson, l_ec))
+    const bool l_isDirectory =
+        std::filesystem::is_directory(i_pathToJson, l_ec);
+
+    if (l_ec)
     {
-        throw std::runtime_error("Empty file: " + i_pathToJson);
+        std::cerr
+            << std::format(
+                   "Filesystem call \"is_directory\" failed for path [{}], reason: {}",
+                   i_pathToJson, l_ec.message())
+            << std::endl;
+        return std::unexpected(ErrorCode::FILE_SYSTEM_ERROR);
     }
-    else if (l_ec)
+
+    if (l_isDirectory)
     {
-        throw std::runtime_error("is_empty file system call failed for file: " +
-                                 i_pathToJson + ", error: " + l_ec.message());
+        std::cerr << "The provided path is a directory. Please provide a "
+                     "JSON file path."
+                  << std::endl;
+        return std::unexpected(ErrorCode::INVALID_INPUT_PARAMETER);
+    }
+
+    const bool l_isEmpty = std::filesystem::is_empty(i_pathToJson, l_ec);
+
+    if (l_ec)
+    {
+        std::cerr
+            << std::format(
+                   "Filesystem call is_empty failed for file [{}], reason: {}",
+                   i_pathToJson, l_ec.message())
+            << std::endl;
+        return std::unexpected(ErrorCode::FILE_SYSTEM_ERROR);
+    }
+
+    if (l_isEmpty)
+    {
+        std::cerr << "Empty JSON file: " << i_pathToJson << std::endl;
+        return std::unexpected(ErrorCode::EMPTY_FILE);
     }
 
     std::ifstream l_jsonFile(i_pathToJson);
     if (!l_jsonFile)
     {
-        throw std::runtime_error("Failed to access Json path: " + i_pathToJson);
+        std::cerr << "Failed to access JSON file: " << i_pathToJson
+                  << std::endl;
+        return std::unexpected(ErrorCode::FILE_SYSTEM_ERROR);
     }
 
     try
@@ -585,7 +620,10 @@ inline nlohmann::json getParsedJson(const std::string& i_pathToJson)
     }
     catch (const nlohmann::json::parse_error& l_ex)
     {
-        throw std::runtime_error("Failed to parse JSON file: " + i_pathToJson);
+        std::cerr << std::format("Failed to parse JSON file [{}], reason: {}",
+                                 i_pathToJson, l_ex.what())
+                  << std::endl;
+        return std::unexpected(ErrorCode::JSON_EXCEPTION);
     }
 }
 
@@ -1070,10 +1108,17 @@ inline std::expected<std::string, ErrorCode>
 
     try
     {
-        const nlohmann::json& l_cfgJsonObject =
-            getParsedJson(INVENTORY_JSON_SYM_LINK);
+        const auto& l_cfgJsonObjectRes = getParsedJson(INVENTORY_JSON_SYM_LINK);
+
+        if (!l_cfgJsonObjectRes.has_value())
+        {
+            return std::unexpected(l_cfgJsonObjectRes.error());
+        }
+
+        const nlohmann::json& l_cfgJsonObject = l_cfgJsonObjectRes.value();
         const nlohmann::json& l_fruList =
-            l_cfgJsonObject["frus"].get_ref<const nlohmann::json::object_t&>();
+            l_cfgJsonObject.at("frus")
+                .get_ref<const nlohmann::json::object_t&>();
 
         for (const auto& l_fru : l_fruList.items())
         {
@@ -1123,6 +1168,13 @@ inline std::expected<std::string, ErrorCode>
         std::cerr << "Invalid inventory path : " << i_inventoryPath
                   << std::endl;
         return std::unexpected(ErrorCode::INVALID_INPUT_PARAMETER);
+    }
+    catch (const nlohmann::json::exception& l_ex)
+    {
+        std::cerr << std::format(
+            "Failed to check if record [{}] is part of inventory path [{}]. Error : {}\n",
+            i_recordName, i_inventoryPath, l_ex.what());
+        return std::unexpected(ErrorCode::JSON_EXCEPTION);
     }
     catch (const std::exception& l_ex)
     {

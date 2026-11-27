@@ -205,6 +205,7 @@ void VpdToolHelp::printWriteKeywordHelp() const noexcept
             {"-6", "File system error"},
             {"-7", "File not found"},
             {"-8", "Standard exception occurred"},
+            {"-9", "JSON Exception"},
             {"-10", "EEPROM path not found"},
             {"-11", "Empty file"},
             {"-12", "Keyword name is not provided"},
