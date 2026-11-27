@@ -1767,12 +1767,96 @@ void Worker::collectFromRedundantEeprom(
 {
     try
     {
-        /* @todo:
-        - try to get redundant EEPROM path for given FRU
-        - if no redundant EEPROM is configured, return early
-        - else attempt to parse the VPD from redundant EEPROM
-        - log all appropriate error messages
-        */
+        uint16_t l_errCode = 0;
+
+        const std::string l_redundantEepromPath =
+            jsonUtility::getRedundantEepromPathFromJson(i_fruPath, l_errCode);
+
+        if (l_redundantEepromPath.empty())
+        {
+            if (l_errCode)
+            {
+                m_logger->logMessage(std::format(
+                    "Failed to get redundant EEPROM path for [{}], error : {}",
+                    i_fruPath, commonUtility::getErrCodeMsg(l_errCode)));
+            }
+
+            // No redundant EEPROM configured. Return early.
+            if (i_isPrimaryPresent)
+            {
+                throw FirmwareException(std::format(
+                    "VPD collection for [{}] failed from primary EEPROM [{}], reason: [{}]. No redundant EEPROM configured.",
+                    std::string{i_dbusObjPath}, i_fruPath, i_reason));
+            }
+
+            // Primary EEPROM is absent and there is no redundant EEPROM,
+            // hence FRU is absent. It is not an error.
+            o_fruPresenceState = false;
+            return;
+        }
+
+        const std::string l_primaryFailureMsg = std::format(
+            "VPD collection for [{}] failed from primary EEPROM [{}], reason: [{}]",
+            std::string{i_dbusObjPath}, i_fruPath, i_reason);
+
+        // Primary EEPROM exists but its parsing failed.
+        if (i_isPrimaryPresent)
+        {
+            m_logger->logMessage(l_primaryFailureMsg);
+        }
+
+        try
+        {
+            m_logger->logMessage(std::format(
+                "Triggering VPD collection from redundant EEPROM [{}]",
+                l_redundantEepromPath));
+
+            o_parsedVpd = parseVpdFile(i_configJsonObj, l_redundantEepromPath,
+                                       true, o_fruPresenceState);
+        }
+        catch (const std::exception& l_ex)
+        {
+            m_logger->logMessage(std::format(
+                "VPD collection failed from redundant EEPROM [{}], error : {}",
+                l_redundantEepromPath, l_ex.what()));
+
+            // Redundant EEPROM exists but its parsing failed.
+            const std::string l_redundantFailureMsg = std::format(
+                "VPD collection for [{}] failed from redundant EEPROM [{}], primary EEPROM [{}] {}. Error: {}",
+                std::string{i_dbusObjPath}, l_redundantEepromPath, i_fruPath,
+                i_isPrimaryPresent ? "parsing also failed" : "is absent",
+                EventLogger::getErrorTypeString(
+                    EventLogger::getErrorType(l_ex)));
+
+            m_logger->logMessage(l_redundantFailureMsg);
+            throw EepromException(l_redundantFailureMsg);
+        }
+
+        // Redundant EEPROM is absent.
+        if (std::holds_alternative<std::monostate>(o_parsedVpd))
+        {
+            if (i_isPrimaryPresent)
+            {
+                throw FirmwareException(std::format(
+                    "VPD collection for [{}] failed from primary EEPROM [{}], reason: [{}]. No usable redundant EEPROM found.",
+                    std::string{i_dbusObjPath}, i_fruPath, i_reason));
+            }
+
+            // Both EEPROMs are absent, hence FRU is absent. It is not an
+            // error.
+            o_fruPresenceState = false;
+            return;
+        }
+
+        // VPD collected from redundant EEPROM.
+        if (!i_isPrimaryPresent)
+        {
+            m_logger->logMessage(l_primaryFailureMsg);
+        }
+
+        m_logger->logMessage(std::format(
+            "VPD collected for [{}] from redundant EEPROM path [{}]",
+            std::string{i_dbusObjPath}, l_redundantEepromPath));
     }
     catch (const std::exception& l_ex)
     {
