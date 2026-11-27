@@ -643,9 +643,15 @@ nlohmann::json VpdTool::getBackupRestoreCfgJsonObj() const noexcept
     nlohmann::json l_parsedBackupRestoreJson{};
     try
     {
-        nlohmann::json l_parsedSystemJson =
+        auto l_parsedSystemJsonRes =
             utils::getParsedJson(INVENTORY_JSON_SYM_LINK);
 
+        if (!l_parsedSystemJsonRes.has_value())
+        {
+            return l_parsedBackupRestoreJson;
+        }
+
+        const auto& l_parsedSystemJson = l_parsedSystemJsonRes.value();
         // check for mandatory fields at this point itself.
         if (!l_parsedSystemJson.contains("backupRestoreConfigPath"))
         {
@@ -654,8 +660,15 @@ nlohmann::json VpdTool::getBackupRestoreCfgJsonObj() const noexcept
                 std::string(INVENTORY_JSON_SYM_LINK));
         }
 
-        l_parsedBackupRestoreJson =
+        const auto l_parsedBackupRestoreJsonRes =
             utils::getParsedJson(l_parsedSystemJson["backupRestoreConfigPath"]);
+
+        if (!l_parsedBackupRestoreJsonRes.has_value())
+        {
+            return l_parsedBackupRestoreJson;
+        }
+
+        l_parsedBackupRestoreJson = l_parsedBackupRestoreJsonRes.value();
     }
     catch (const std::exception& l_ex)
     {
