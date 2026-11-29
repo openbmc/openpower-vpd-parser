@@ -3,6 +3,8 @@
 #include "tool_table.hpp"
 #include "tool_utils.hpp"
 
+#include <unistd.h>
+
 #include <algorithm>
 #include <functional>
 #include <iostream>
@@ -15,6 +17,12 @@ namespace vpd
 
 // ANSI escape sequence to print the text of a table column in red.
 static constexpr auto RED = "\033[31m";
+
+// ANSI escape sequences to print headings in bold green, options in yellow and
+// to reset the color.
+static constexpr auto BOLD_GREEN = "\033[1;32m";
+static constexpr auto YELLOW = "\033[33m";
+static constexpr auto RESET_COLOR = "\033[0m";
 
 bool VpdToolHelp::printHelp(int argc, char** argv) const
 {
@@ -39,17 +47,23 @@ bool VpdToolHelp::printHelp(int argc, char** argv) const
         return false;
     }
 
-    // Map every recognised operation flag to its print method.
+    // Map every recognised operation flag (short and long form) to its print
+    // method.
     const std::unordered_map<std::string,
                              std::function<void(const VpdToolHelp*)>>
-        flagToHelp{{"writeKeyword", &VpdToolHelp::printWriteKeywordHelp},
-                   {"readKeyword", &VpdToolHelp::printReadKeywordHelp},
-                   {"dumpInventory", &VpdToolHelp::printDumpInventoryHelp},
-                   {"validateRedundantEeprom",
+        flagToHelp{{"-w", &VpdToolHelp::printWriteKeywordHelp},
+                   {"--writeKeyword", &VpdToolHelp::printWriteKeywordHelp},
+                   {"-r", &VpdToolHelp::printReadKeywordHelp},
+                   {"--readKeyword", &VpdToolHelp::printReadKeywordHelp},
+                   {"-i", &VpdToolHelp::printDumpInventoryHelp},
+                   {"--dumpInventory", &VpdToolHelp::printDumpInventoryHelp},
+                   {"-e", &VpdToolHelp::printValidateRedundantEepromHelp},
+                   {"--validateRedundantEeprom",
                     &VpdToolHelp::printValidateRedundantEepromHelp},
-                   {"enterSplitMode", &VpdToolHelp::printEnterSplitModeHelp},
-                   {"exitSplitMode", &VpdToolHelp::printExitSplitModeHelp},
-                   {"dumpObject", &VpdToolHelp::printDumpObjectHelp}};
+                   {"--enterSplitMode", &VpdToolHelp::printEnterSplitModeHelp},
+                   {"--exitSplitMode", &VpdToolHelp::printExitSplitModeHelp},
+                   {"-o", &VpdToolHelp::printDumpObjectHelp},
+                   {"--dumpObject", &VpdToolHelp::printDumpObjectHelp}};
 
     for (const auto& arg : args)
     {
@@ -67,16 +81,42 @@ bool VpdToolHelp::printHelp(int argc, char** argv) const
 
 void VpdToolHelp::printGenericHelp() const noexcept
 {
+    // Colors are applied only when the output is a terminal.
+    const bool useColor = isatty(STDOUT_FILENO) != 0;
+
+    // Width of the column that holds the options of an operation.
+    constexpr std::size_t optionColumnWidth{33};
+
+    // Prints one operation, with only its options colored so that the
+    // alignment of the description is not affected.
+    const auto printOperation =
+        [useColor](const std::string& options, const std::string& description) {
+            std::cout << "  " << (useColor ? YELLOW : "") << options
+                      << (useColor ? RESET_COLOR : "")
+                      << std::string(optionColumnWidth - options.size(), ' ')
+                      << description << "\n";
+        };
+
+    std::cout << "VPD Command Line Tool\n"
+              << "Usage: vpd-tool <operation> --help\n\n"
+              << (useColor ? BOLD_GREEN : "")
+              << "Operations:" << (useColor ? RESET_COLOR : "") << "\n";
+
+    printOperation("-r, --readKeyword",
+                   "Read a keyword value from DBus or hardware");
+    printOperation("-w, --writeKeyword",
+                   "Write a keyword value to DBus and/or hardware");
+    printOperation("-i, --dumpInventory", "Dump inventory information");
+    printOperation("-e, --validateRedundantEeprom",
+                   "Validate an EEPROM against its redundant copy");
+    printOperation("--enterSplitMode",
+                   "Configure the system to operate in split mode");
+    printOperation("--exitSplitMode",
+                   "Configure the system to exit split mode");
+    printOperation("-o, --dumpObject",
+                   "Dump inventory of a particular object path");
+
     std::cout
-        << "VPD Command Line Tool\n\n"
-        << "Operations:\n"
-        << "  readKeyword                   Read a keyword value from DBus or hardware\n"
-        << "  writeKeyword                  Write a keyword value to DBus and/or hardware\n"
-        << "  dumpInventory                 Dump inventory information\n"
-        << "  validateRedundantEeprom       Validate an EEPROM against its redundant copy\n"
-        << "  enterSplitMode                Configure the system to operate in split mode\n"
-        << "  exitSplitMode                 Configure the system to exit split mode\n"
-        << "  dumpObject                    Dump inventory of a particular object path\n"
         << "\n"
         << "Use 'vpd-tool <operation> --help' for more information on a specific operation.\n";
 }
