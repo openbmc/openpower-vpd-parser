@@ -125,6 +125,36 @@ void VpdToolHelp::printWriteKeywordHelp() const noexcept
 {
     try
     {
+        std::cout << "\nOptions supported by the write keyword operation\n";
+
+        Table optionTable(' ', '|', true);
+        optionTable.addColumn("Option", 26);
+        optionTable.addColumn("Description", 80);
+        optionTable.addColumn("Mandatory", 30);
+
+        const types::TableInputData optionData{
+            {"-O, --object",
+             "D-Bus object path of the FRU. With -H, the EEPROM path is provided instead.",
+             "Yes"},
+            {"-K, --keyword", "Name of the keyword to be written.", "Yes"},
+            {"-R, --record",
+             "Name of the record that contains the keyword. If omitted, keyword VPD format is assumed.",
+             "No"},
+            {"-V, --value",
+             "Keyword value to be written, in ASCII or hexadecimal format.",
+             "Yes, if --file is not used"},
+            {"--file",
+             "Absolute path of the file that contains the keyword value to be written, in ASCII or hexadecimal format.",
+             "Yes, if -V is not used"},
+            {"-H, --Hardware",
+             "CAUTION: Developer-only option. Writes only to the hardware path provided.",
+             "No"},
+        };
+
+        optionTable.print(optionData, true);
+
+        std::cout << "\nUsage of the write keyword operation\n";
+
         Table helpTable(' ', '|', true);
         helpTable.addColumn("Usage", 25);
         helpTable.addColumn("Example", 60, RED);
