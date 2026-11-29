@@ -39,17 +39,23 @@ bool VpdToolHelp::printHelp(int argc, char** argv) const
         return false;
     }
 
-    // Map every recognised operation flag to its print method.
+    // Map every recognised operation flag (short and long form) to its print
+    // method.
     const std::unordered_map<std::string,
                              std::function<void(const VpdToolHelp*)>>
-        flagToHelp{{"writeKeyword", &VpdToolHelp::printWriteKeywordHelp},
-                   {"readKeyword", &VpdToolHelp::printReadKeywordHelp},
-                   {"dumpInventory", &VpdToolHelp::printDumpInventoryHelp},
-                   {"validateRedundantEeprom",
+        flagToHelp{{"-w", &VpdToolHelp::printWriteKeywordHelp},
+                   {"--writeKeyword", &VpdToolHelp::printWriteKeywordHelp},
+                   {"-r", &VpdToolHelp::printReadKeywordHelp},
+                   {"--readKeyword", &VpdToolHelp::printReadKeywordHelp},
+                   {"-i", &VpdToolHelp::printDumpInventoryHelp},
+                   {"--dumpInventory", &VpdToolHelp::printDumpInventoryHelp},
+                   {"-e", &VpdToolHelp::printValidateRedundantEepromHelp},
+                   {"--validateRedundantEeprom",
                     &VpdToolHelp::printValidateRedundantEepromHelp},
-                   {"enterSplitMode", &VpdToolHelp::printEnterSplitModeHelp},
-                   {"exitSplitMode", &VpdToolHelp::printExitSplitModeHelp},
-                   {"dumpObject", &VpdToolHelp::printDumpObjectHelp}};
+                   {"--enterSplitMode", &VpdToolHelp::printEnterSplitModeHelp},
+                   {"--exitSplitMode", &VpdToolHelp::printExitSplitModeHelp},
+                   {"-o", &VpdToolHelp::printDumpObjectHelp},
+                   {"--dumpObject", &VpdToolHelp::printDumpObjectHelp}};
 
     for (const auto& arg : args)
     {
@@ -70,13 +76,13 @@ void VpdToolHelp::printGenericHelp() const noexcept
     std::cout
         << "VPD Command Line Tool\n\n"
         << "Operations:\n"
-        << "  readKeyword                   Read a keyword value from DBus or hardware\n"
-        << "  writeKeyword                  Write a keyword value to DBus and/or hardware\n"
-        << "  dumpInventory                 Dump inventory information\n"
-        << "  validateRedundantEeprom       Validate an EEPROM against its redundant copy\n"
-        << "  enterSplitMode                Configure the system to operate in split mode\n"
-        << "  exitSplitMode                 Configure the system to exit split mode\n"
-        << "  dumpObject                    Dump inventory of a particular object path\n"
+        << "  -r, --readKeyword                Read a keyword value from DBus or hardware\n"
+        << "  -w, --writeKeyword               Write a keyword value to DBus and/or hardware\n"
+        << "  -i, --dumpInventory              Dump inventory information\n"
+        << "  -e, --validateRedundantEeprom    Validate an EEPROM against its redundant copy\n"
+        << "  --enterSplitMode                 Configure the system to operate in split mode\n"
+        << "  --exitSplitMode                  Configure the system to exit split mode\n"
+        << "  -o, --dumpObject                 Dump inventory of a particular object path\n"
         << "\n"
         << "Use 'vpd-tool <operation> --help' for more information on a specific operation.\n";
 }
