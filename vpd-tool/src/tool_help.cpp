@@ -327,6 +327,28 @@ void VpdToolHelp::printDumpInventoryHelp() const noexcept
 {
     try
     {
+        std::cout << "\nOptions supported by the dump inventory operation\n";
+
+        Table optionTable(' ', '|', true);
+        optionTable.addColumn("Option", 26);
+        optionTable.addColumn("Description", 80);
+        optionTable.addColumn("Mandatory", 30);
+
+        const types::TableInputData optionData{
+            {"-i, --dumpInventory", "Selects the dump inventory operation.",
+             "Yes"},
+            {"-t, --table",
+             "Dumps the inventory in tabular format. If omitted, JSON format is used.",
+             "No"},
+            {"-c, --chassis",
+             "Chassis ID. Dumps the inventory of the FRUs present in the specified chassis only.",
+             "No"},
+        };
+
+        optionTable.print(optionData, true);
+
+        std::cout << "\nUsage of the dump inventory operation\n";
+
         Table usageTable(' ', '|', true);
         usageTable.addColumn("Usage", 25);
         usageTable.addColumn("Example", 25, RED);
