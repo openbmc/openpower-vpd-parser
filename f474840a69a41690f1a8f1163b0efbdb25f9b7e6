@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d650f2cc_a3af54e3",
+        "filename": "vpd-manager/src/worker.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1569,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-11-30T11:04:57Z",
+      "side": 1,
+      "message": "I checked the stacked PR which implements \"collectFromRedundantEeprom\". I have a concern with reason being passed from here and logged on the other side.\n\nThis approach tightly couples both the APIs where \"collectFromRedundantEeprom\" can only be used in continuation of this API . Which I don\u0027t feel is a good design as it takes away the flexibility of using that API independently for any use case in future.",
+      "range": {
+        "startLine": 1569,
+        "startChar": 17,
+        "endLine": 1569,
+        "endChar": 42
+      },
+      "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
