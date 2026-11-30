@@ -163,19 +163,20 @@ void VpdToolHelp::printWriteKeywordHelp() const noexcept
         helpTable.addColumn("Return", 50);
 
         const types::TableInputData helpData{
-            {"Write keyword using -V",
+            {"Write keyword using value",
              "vpd-tool -w -O <Object Path> -R <Record Name> -K <Keyword Name> -V <Value>",
-             "Updates value on both hardware and D-Bus.", "-w -O -K -R -V",
+             "Updates value on both hardware and cache(D-Bus).",
+             "-w -O -K -R -V",
              "Success: Number of bytes written is returned. Failure: Error code is returned, and the error message is displayed on the console."},
-            {"Write keyword using --file",
+            {"Write keyword using file",
              "vpd-tool -w --file <File Path> -O <Object Path> -R <Record Name> -K <Keyword Name>",
-             "File should contain the value to be written. Updates value on both hardware and D-Bus.",
+             "File should contain the value to be written. Updates value on both hardware and cache(D-Bus).",
              "-w --file -O -K -R", "Same as above"},
-            {"Write keyword to hardware using -V",
+            {"Write keyword to hardware using value",
              "vpd-tool -w -H -O <EEPROM Path> -R <Record Name> -K <Keyword Name> -V <Value>",
              "CAUTION: -H is developer-only option. Updates data only on the hardware path provided. Data is not synced between primary and redundant EEPROMs.",
              "-w -H -O -K [-R] -V", "Same as above"},
-            {"Write keyword to hardware using --file",
+            {"Write keyword to hardware using file",
              "vpd-tool -w -H --file <File path> -O <EEPROM path> -R <Record Name> -K <Keyword Name>",
              "File should contain the value to be written. Updates data only on the hardware path provided. CAUTION: -H is developer-only option. Data is not synced between primary and redundant EEPROMs.",
              "-w -H --file -O -K [-R]", "Same as above"},
@@ -232,21 +233,21 @@ void VpdToolHelp::printReadKeywordHelp() const noexcept
         usageTable.addColumn("Return", 50);
 
         const types::TableInputData usageData = {
-            {"Read keyword",
+            {"Read keyword from cache(D-Bus)",
              "vpd-tool -r -O <Object Path> -R <Record Name> -K <Keyword name>",
-             "Reads keyword value from DBus for the given record.",
+             "Reads keyword value from cache(D-Bus) for the given record.",
              "-r -O -K -R",
              "Success: Number of bytes read is returned, and the keyword value is displayed on the console. "
              "Failure: Error code is returned, and the error message is displayed on the console."},
-            {"Read keyword using -H",
+            {"Read keyword from hardware",
              "vpd-tool -r -H -O <EEPROM Path> -R <Record Name> -K <Keyword Name>",
              "Reads keyword value from hardware. Reads data directly from the hardware path provided.",
              "-r -H -O -K [-R]", "Same as above"},
-            {"Read keyword using --file",
+            {"Read keyword from cache(D-Bus) and save value to file",
              "vpd-tool -r -O <Object path> -R <Record name> -K <Keyword Name> --file <File path>",
              "Reads keyword value and saves it to the file path provided.",
              "-r -O -K -R --file", "Same as above"},
-            {"Read keyword using -H, --file",
+            {"Read keyword from hardware and save value to file",
              "vpd-tool -r -H -O <EEPROM Path> -R <Record Name> -K <Keyword Name> --file <File path>",
              "Reads keyword value from hardware and saves it to the file path provided.",
              "-r -H -O -K [-R] --file", "Same as above"}};
@@ -341,20 +342,20 @@ void VpdToolHelp::printDumpInventoryHelp() const noexcept
         usageTable.addColumn("Return", 53);
 
         const types::TableInputData usageData = {
-            {"Dump inventory using -i", "vpd-tool -i",
+            {"Dump inventory", "vpd-tool -i",
              "Dumps inventory data for the FRUs present in the system to the console in JSON format.",
              "-i",
              "Success: Dumps inventory data to the console. "
              "Failure: Error code is returned and the error message is displayed on the console."},
-            {"Dump inventory using -t", "vpd-tool -i -t",
+            {"Dump inventory in tabular format", "vpd-tool -i -t",
              "Dumps inventory data for the FRUs present in the system to the console in tabular format.",
              "-i -t", "Same as above"},
-            {"Dump chassis inventory using -c", "vpd-tool -i -c <Chassis ID>",
+            {"Dump chassis inventory", "vpd-tool -i -c <Chassis ID>",
              "Dumps inventory data for the FRUs present in the specified chassis to the console in JSON format.",
              "-i -c",
              "Success: Dumps chassis-specific inventory data. "
              "Failure: Error code is returned and the error message is displayed on the console."},
-            {"Dump chassis inventory using -c, -t",
+            {"Dump chassis inventory in tabular format",
              "vpd-tool -i -t -c <Chassis ID>",
              "Dumps inventory data for the FRUs present in the specified chassis to the console in tabular format.",
              "-i -c -t", "Same as above"},
@@ -408,7 +409,7 @@ void VpdToolHelp::printEnterSplitModeHelp() const noexcept
              "Sets the system environment to enter split mode. Note : Expects system VPD file is copied to '/var/lib/vpd/file/' location.",
              "--enterSplitMode",
              "Success: Success message is displayed on the console. Failure: Error code is returned and error message is displayed on the console."},
-            {"Enter split mode using --file",
+            {"Enter split mode using file",
              "vpd-tool --enterSplitMode --file <System VPD Path>",
              "Sets the system environment to enter split mode. System VPD Path should be provided as input using --file option.",
              "--enterSplitMode --file", "Same as above"}};
