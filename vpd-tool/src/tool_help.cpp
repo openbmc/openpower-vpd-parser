@@ -226,6 +226,33 @@ void VpdToolHelp::printReadKeywordHelp() const noexcept
 {
     try
     {
+        std::cout << "\nOptions supported by the read keyword operation\n";
+
+        Table optionTable(' ', '|', true);
+        optionTable.addColumn("Option", 26);
+        optionTable.addColumn("Description", 80);
+        optionTable.addColumn("Mandatory", 30);
+
+        const types::TableInputData optionData{
+            {"-O, --object",
+             "D-Bus object path of the FRU. With -H, the EEPROM path is provided instead.",
+             "Yes"},
+            {"-K, --keyword", "Name of the keyword to be read.", "Yes"},
+            {"-R, --record",
+             "Name of the record that contains the keyword. If omitted, keyword VPD format is assumed.",
+             "No"},
+            {"--file",
+             "Absolute path of the file in which the keyword value is saved.",
+             "No"},
+            {"-H, --Hardware",
+             "CAUTION: Developer-only option. Reads data directly from the hardware path provided.",
+             "No"},
+        };
+
+        optionTable.print(optionData, true);
+
+        std::cout << "\nUsage of the read keyword operation\n";
+
         Table usageTable(' ', '|', true);
         usageTable.addColumn("Usage", 28);
         usageTable.addColumn("Example", 50, RED);
