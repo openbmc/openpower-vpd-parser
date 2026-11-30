@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "423f6938_eae37cda",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 730,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-11-30T13:45:54Z",
+      "side": 1,
+      "message": "is_directory would return true only if the input is a directory and false otherwise\n\nso if the check has failed due to some errors the first is_directory check would return false, skipping the whole block, so this would never gets executed?",
+      "range": {
+        "startLine": 730,
+        "startChar": 8,
+        "endLine": 730,
+        "endChar": 17
+      },
+      "revId": "a432299738d737cac8325e6035186435b2d860a1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
