@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f819f52e_dcc44cc5",
+        "filename": "vpd-manager/include/worker.hpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1001932
+      },
+      "writtenOn": "2026-11-30T13:22:43Z",
+      "side": 1,
+      "message": "description is saying eeprom but received input path as i_dbusObjPath, \nshould we need to update API name or take eeprom as input ?",
+      "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d650f2cc_a3af54e3",
         "filename": "vpd-manager/src/worker.cpp",
         "patchSetId": 13
