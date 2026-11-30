@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba045777_51c12a5f",
+        "filename": "vpd-manager/include/error_codes.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-11-30T09:09:06Z",
+      "side": 1,
+      "message": "Should an invalid JSON be considered as a InvalidArgument?, as a user wouldn\u0027t be inputting a JSON as an argument?",
+      "range": {
+        "startLine": 139,
+        "startChar": 5,
+        "endLine": 139,
+        "endChar": 78
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10346f72_ee2ed0be",
+        "filename": "vpd-manager/include/utility/common_utility.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-11-30T09:09:06Z",
+      "side": 1,
+      "message": "As types::DeviceError::ReadFailure is missing from the list of errorCodeToDbusErrorMap wouldn\u0027t that be considered as a InternalFailure ?",
+      "range": {
+        "startLine": 70,
+        "startChar": 3,
+        "endLine": 70,
+        "endChar": 65
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6f8edaf_fbee60a1",
+        "filename": "vpd-manager/include/utility/common_utility.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-11-30T09:09:06Z",
+      "side": 1,
+      "message": "Can we use different names instead of l_errCode and l_it - so the variables wouldn\u0027t have a prefix ?",
+      "range": {
+        "startLine": 73,
+        "startChar": 57,
+        "endLine": 73,
+        "endChar": 66
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fba40f25_f98db0b6",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 584,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-11-30T09:09:06Z",
+      "side": 1,
+      "message": "In worker - collectSingleFruVpd calls function getFruPathFromJson, which can throw",
+      "range": {
+        "startLine": 584,
+        "startChar": 33,
+        "endLine": 584,
+        "endChar": 61
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
