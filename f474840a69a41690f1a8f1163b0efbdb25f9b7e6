@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0fc1681b_368a2bac",
+        "filename": "vpd-manager/include/worker.hpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1002186
+      },
+      "writtenOn": "2026-12-01T09:40:34Z",
+      "side": 1,
+      "message": "I didn\u0027t get what is your concern here? The API accepts `i_fruPath` as well",
+      "parentUuid": "f819f52e_dcc44cc5",
+      "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d650f2cc_a3af54e3",
         "filename": "vpd-manager/src/worker.cpp",
         "patchSetId": 13
