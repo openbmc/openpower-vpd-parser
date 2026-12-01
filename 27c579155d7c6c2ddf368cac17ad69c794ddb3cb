@@ -34,6 +34,24 @@
       "parentUuid": "222a3347_d57ecaea",
       "revId": "27c579155d7c6c2ddf368cac17ad69c794ddb3cb",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5e55a45e_7106e249",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 278,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-12-01T08:40:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9f28f23c_7a80cc46",
+      "revId": "27c579155d7c6c2ddf368cac17ad69c794ddb3cb",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
