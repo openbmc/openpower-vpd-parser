@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a612439_331a8d0d",
+        "filename": "vpd-tool/src/vpd_tool.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 1914,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-01T08:26:34Z",
+      "side": 1,
+      "message": "Do we need to distinguish between these different D-Bus error types? Could we map all `SdBusError` exceptions to `DBUS_CALL_FAILED`, since this error code already indicates a failure encountered during a D-Bus operation?",
+      "revId": "bfe6b8476b8421dc721e4c527a6d7feab54149a9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
