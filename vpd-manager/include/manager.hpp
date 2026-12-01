@@ -269,6 +269,27 @@ class Manager
     bool collectAllFruVpd() const noexcept;
 
     /**
+     * @brief API to collect VPD for all FRUs of a single chassis.
+     *
+     * This API triggers VPD collection for all FRUs belonging to the chassis
+     * identified by the given chassis number. The request is rejected if a
+     * VPD collection is currently in progress.
+     *
+     * Note:
+     * System VPD chassis collection is not allowed.
+     *
+     * @param[in] i_chassisNumber - Chassis number whose FRUs' VPD needs to be
+     *                              collected. Provide 0 for single-chassis
+     *                              systems where no chassis number is assigned.
+     *
+     * @throws xyz.openbmc_project.Common.Error.NotAllowed,
+     *        xyz.openbmc_project.Common.Error.InvalidArgument
+     *
+     * @return true if collection was successfully initiated, false otherwise.
+     */
+    bool collectChassisVPD(const size_t i_chassisNumber);
+
+    /**
      * @brief API to delete all FRU VPD.
      *
      * This API deletes all FRU VPD other than system VPD from PIM persisted
