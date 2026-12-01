@@ -8,7 +8,7 @@
             "destinations": [
                 {
                     "destination": {
-                        "hardwarePath": "/xyz/openbmc_project/inventory/system"
+                        "inventoryPath": "/xyz/openbmc_project/inventory/system"
                     },
                     "backupMap": [
                         {
@@ -135,7 +135,7 @@
                 },
                 {
                     "destination": {
-                        "hardwarePath": "/xyz/openbmc_project/inventory/system/chassis0"
+                        "inventoryPath": "/xyz/openbmc_project/inventory/system/chassis0"
                     },
                     "backupMap": [
                         {
