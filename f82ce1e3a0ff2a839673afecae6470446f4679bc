@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3b52d07_08234d4e",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 565,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-01T09:35:28Z",
+      "side": 1,
+      "message": "Please re-phrase. Its difficult to understand that you are talking about filesystem call \"exists\" here, or wrap that under \"\"",
+      "revId": "f82ce1e3a0ff2a839673afecae6470446f4679bc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dadd8c36_f9e870bc",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 582,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-01T09:35:28Z",
+      "side": 1,
+      "message": "Same here.",
+      "revId": "f82ce1e3a0ff2a839673afecae6470446f4679bc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
