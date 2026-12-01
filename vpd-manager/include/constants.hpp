@@ -163,6 +163,7 @@ constexpr auto objectMapperInf = "xyz.openbmc_project.ObjectMapper";
 constexpr auto systemVpdInvPath = systemInvPath;
 constexpr auto motherboardInterface =
     "xyz.openbmc_project.Inventory.Item.Board.Motherboard";
+constexpr auto systemInterface = "xyz.openbmc_project.Inventory.Item.System";
 constexpr auto assetTagInf = "xyz.openbmc_project.Inventory.Decorator.AssetTag";
 constexpr auto hostObjectPath = "/xyz/openbmc_project/state/host0";
 constexpr auto hostInterface = "xyz.openbmc_project.State.Host";
