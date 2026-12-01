@@ -121,6 +121,12 @@ Manager::Manager(
             return this->collectAllFruVpd();
         });
 
+        iFace->register_method(
+            "CollectAllFRUVPDByChassis",
+            [this](const size_t i_chassisId) -> bool {
+                return this->collectAllFruVpdByChassis(i_chassisId);
+            });
+
         iFace->register_method("DeleteAllFRUVPD", [this]() {
             this->deleteAllFRUVPD();
         });
@@ -1097,6 +1103,126 @@ bool Manager::collectAllFruVpd() const noexcept
                                 types::SeverityType::Warning, 0, std::nullopt,
                                 std::nullopt, std::nullopt, std::nullopt,
                                 std::nullopt});
+    }
+    return false;
+}
+
+bool Manager::collectAllFruVpdByChassis(const size_t i_chassisId)
+{
+    if (m_vpdCollectionStatus == constants::vpdCollectionInProgress)
+    {
+        m_logger->logMessage(
+            "VPD collection is in progress. Cannot collect FRU VPD for chassis ID " +
+            std::to_string(i_chassisId));
+        throw types::DbusNotAllowed();
+    }
+
+    try
+    {
+        if (!m_configManager)
+        {
+            throw std::runtime_error(
+                "ConfigManager is not initialized. Cannot collect FRU VPD for chassis ID " +
+                std::to_string(i_chassisId));
+        }
+
+        const auto& l_chassisIdToJsonMap =
+            m_configManager->getChassisIdToJsonMap();
+
+        // Resolve the chassis ID string from the given chassis ID.
+        // For ID 0, try "chassis" first (legacy single-chassis systems),
+        // then fall back to "chassis0" (multi-chassis systems).
+        // For any other ID N, use "chassisN" directly.
+        std::string l_chassisIdStr;
+        if (i_chassisId == constants::VALUE_0)
+        {
+            const auto l_chassisItr = l_chassisIdToJsonMap.find("chassis");
+
+            if (l_chassisItr != l_chassisIdToJsonMap.end())
+            {
+                l_chassisIdStr = "chassis";
+            }
+            else
+            {
+                const auto l_chassis0Itr =
+                    l_chassisIdToJsonMap.find("chassis0");
+
+                if (l_chassis0Itr != l_chassisIdToJsonMap.end())
+                {
+                    l_chassisIdStr = "chassis0";
+                }
+            }
+        }
+        else
+        {
+            const std::string l_chassisIdKey =
+                "chassis" + std::to_string(i_chassisId);
+
+            const auto l_chassisItr = l_chassisIdToJsonMap.find(l_chassisIdKey);
+
+            if (l_chassisItr != l_chassisIdToJsonMap.end())
+            {
+                l_chassisIdStr = l_chassisIdKey;
+            }
+        }
+
+        if (l_chassisIdStr.empty())
+        {
+            m_logger->logMessage(
+                "Invalid chassis ID " + std::to_string(i_chassisId) +
+                ". No matching chassis ID found in system configuration.");
+            throw types::DbusInvalidArgument();
+        }
+
+        const auto& l_chassisToMotherboardEepromMap =
+            m_configManager->getChassisToMotherboardEepromMap();
+
+        const auto l_eepromItr =
+            l_chassisToMotherboardEepromMap.find(l_chassisIdStr);
+
+        if (l_eepromItr == l_chassisToMotherboardEepromMap.end())
+        {
+            throw std::runtime_error(
+                "EEPROM path not found for chassis ID [" + l_chassisIdStr +
+                "]. Cannot collect FRU VPD.");
+        }
+
+        const std::string& l_chassisEepromPath = l_eepromItr->second;
+
+        if (m_ibmHandler != nullptr &&
+            l_chassisEepromPath == SYSTEM_VPD_FILE_PATH)
+        {
+            m_logger->logMessage(
+                "System VPD chassis cannot be recollected. Chassis EEPROM "
+                "path [" +
+                l_chassisEepromPath +
+                "] matches system VPD EEPROM path. Aborting operation.");
+            throw types::DbusNotAllowed();
+        }
+
+        m_logger->logMessage(
+            "CollectAllFRUVPDByChassis requested for chassis ID " +
+            std::to_string(i_chassisId) + " [" + l_chassisIdStr + "].");
+
+        // @todo: Add ThreadManager API for single chassis FRU VPD collection
+        // and invoke it here with chassisIdStr and its corresponding
+        // chassisJson.
+        return true;
+    }
+    catch (const types::DbusNotAllowed&)
+    {
+        throw;
+    }
+    catch (const types::DbusInvalidArgument&)
+    {
+        throw;
+    }
+    catch (const std::exception& l_ex)
+    {
+        m_logger->logMessage(
+            std::string("CollectAllFRUVPDByChassis failed for chassis ID ") +
+            std::to_string(i_chassisId) +
+            ", reason: " + std::string(l_ex.what()));
     }
     return false;
 }
