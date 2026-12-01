@@ -14,6 +14,7 @@
 #include <utility/json_utility.hpp>
 #include <utility/vpd_specific_utility.hpp>
 
+#include <algorithm>
 #include <unordered_set>
 
 namespace vpd
@@ -375,18 +376,31 @@ bool IbmHandler::isBackupOnCache()
             return false;
         }
 
-        // check if either of "source" or "destination" has inventory path.
-        // this indicates that this system has System VPD on hardware
-        // and other copy on D-Bus (BMC cache).
-        if (!backupAndRestoreCfgJsonObj.empty() &&
-            ((backupAndRestoreCfgJsonObj.contains("source") &&
-              backupAndRestoreCfgJsonObj["source"].contains("inventoryPath")) ||
-             (backupAndRestoreCfgJsonObj.contains("destination") &&
-              backupAndRestoreCfgJsonObj["destination"].contains(
-                  "inventoryPath"))))
+        if (!backupAndRestoreCfgJsonObj.contains("backupRestoreGroups") ||
+            !backupAndRestoreCfgJsonObj["backupRestoreGroups"].is_array())
         {
-            return true;
+            return false;
         }
+
+        // Check if the source or any destination has an
+        // inventory path. This indicates that this system has System VPD on
+        // hardware and other copy on D-Bus (BMC cache).
+
+        auto hasInventoryPath = [](const nlohmann::json& obj, std::string key) {
+            return obj.value(key, nlohmann::json::object())
+                .contains("inventoryPath");
+        };
+
+        return std::ranges::any_of(
+            backupAndRestoreCfgJsonObj["backupRestoreGroups"],
+            [&](const auto& group) {
+                return hasInventoryPath(group, "source") ||
+                       std::ranges::any_of(
+                           group.value("destinations", nlohmann::json::array()),
+                           [&](const auto& dest) {
+                               return hasInventoryPath(dest, "destination");
+                           });
+            });
     }
     catch (const std::exception& exception)
     {
@@ -782,7 +796,6 @@ void IbmHandler::setDeviceTreeAndJson(const std::string& fruPath,
         const std::string& sysVpdInvPath =
             jsonUtility::getInventoryObjPathFromJson(SYSTEM_VPD_FILE_PATH,
                                                      errCode);
-
         if (sysVpdInvPath.empty())
         {
             if (errCode)
@@ -798,24 +811,18 @@ void IbmHandler::setDeviceTreeAndJson(const std::string& fruPath,
 
         // TODO: for backward compatibility this should also support motherboard
         // interface.
-        std::vector<std::string> interfaceList{constants::motherboardInterface};
+        std::vector<std::string> interfaceList{constants::systemInterface,
+                                               constants::motherboardInterface};
         const types::MapperGetObject& sysVpdObjMap =
             dbusUtility::getObjectMap(sysVpdInvPath, interfaceList);
 
-        // if (!sysVpdObjMap.empty())
-        // {
-        //     if (isBackupOnCache() &&
-        //         jsonUtility::isBackupAndRestoreRequired(errCode))
-        //     {
-        //         performBackupAndRestore(parsedSystemVpdMap);
-        //     }
-        //     else if (errCode)
-        //     {
-        //         logger->logMessage(
-        //             "Failed to check if backup and restore required. Reason :
-        //             " + commonUtility::getErrCodeMsg(errCode));
-        //     }
-        // }
+        if (!sysVpdObjMap.empty())
+        {
+            if (isBackupOnCache())
+            {
+                performBackupAndRestore(parsedSystemVpdMap);
+            }
+        }
         return;
     }
 
