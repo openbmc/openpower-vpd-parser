@@ -36,6 +36,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52d0303d_11c1d67f",
+        "filename": "vpd-manager/include/worker.hpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1001932
+      },
+      "writtenOn": "2026-12-02T06:13:55Z",
+      "side": 1,
+      "message": "Please ignore this comment. I missed reading the complete API declaration and overlooked that i_fruPath is also passed as an input parameter.",
+      "parentUuid": "0fc1681b_368a2bac",
+      "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d650f2cc_a3af54e3",
