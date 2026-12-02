@@ -99,6 +99,30 @@
       },
       "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64686ad5_41041891",
+        "filename": "vpd-manager/src/worker.cpp",
+        "patchSetId": 13
+      },
+      "lineNbr": 1569,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-02T06:34:06Z",
+      "side": 1,
+      "message": "It won\u0027t be duplicate logging as we are not logging same thing at two places. This is kind of extended logging that I am asking to drop, so that these APIs becomes independent.",
+      "parentUuid": "4f400e95_99191f11",
+      "range": {
+        "startLine": 1569,
+        "startChar": 17,
+        "endLine": 1569,
+        "endChar": 42
+      },
+      "revId": "f474840a69a41690f1a8f1163b0efbdb25f9b7e6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
