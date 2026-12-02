@@ -48,6 +48,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3bc8001_d1402b28",
+        "filename": "vpd-manager/include/error_codes.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1002186
+      },
+      "writtenOn": "2026-12-02T05:51:24Z",
+      "side": 1,
+      "message": "As discussed, removed Invalid JSON-\u003e InvalidArgument mapping",
+      "parentUuid": "8ed83a82_9a8396d9",
+      "range": {
+        "startLine": 139,
+        "startChar": 5,
+        "endLine": 139,
+        "endChar": 78
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "10346f72_ee2ed0be",
@@ -203,6 +227,30 @@
       "side": 1,
       "message": "Yes, `getFruPathFromJson` can fail with different error types internally and return different error codes. `Worker::collectSingleFruVpd` calls the above utility API and logs the appropriate error, but `getFruPathFromJson` failure actually means that \"FRU path is not found in the JSON\" and that is what we want to convey.",
       "parentUuid": "377d56a4_9c35f08f",
+      "range": {
+        "startLine": 584,
+        "startChar": 33,
+        "endLine": 584,
+        "endChar": 61
+      },
+      "revId": "6e6565d26271b2c0a14fac528c0e03c89beb8f87",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae63fd0b_91cd95bf",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 584,
+      "author": {
+        "id": 1002186
+      },
+      "writtenOn": "2026-12-02T05:51:24Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "100b3bc8_b3d34fed",
       "range": {
         "startLine": 584,
         "startChar": 33,
