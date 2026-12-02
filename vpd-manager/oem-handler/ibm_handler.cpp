@@ -94,8 +94,6 @@ void IbmHandler::initBackupAndRestore() noexcept
 {
     try
     {
-        uint16_t errCode = 0;
-
         // If the object is already there, implies back up and restore took
         // place in initial set up flow.
         if ((backupAndRestoreObj == nullptr))
@@ -110,18 +108,8 @@ void IbmHandler::initBackupAndRestore() noexcept
                     configJsonPath);
             }
 
-            if (!jsonUtility::isBackupAndRestoreRequired(errCode))
+            if (!sysCfgJsonObj.contains("backupRestoreConfigPath"))
             {
-                if (errCode)
-                {
-                    // Throwing as setting of error code confirms that back up
-                    // and restore object will not get initialized. This will
-                    // effect system VPD sync.
-                    throw std::runtime_error(
-                        "Failed to check if backup & restore required. Error : " +
-                        commonUtility::getErrCodeMsg(errCode));
-                }
-
                 // Implies backup and restore not required.
                 return;
             }
