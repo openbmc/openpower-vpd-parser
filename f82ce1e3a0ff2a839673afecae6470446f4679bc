@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5890e28_0e365cd0",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 565,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-02T07:29:54Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d3b52d07_08234d4e",
+      "revId": "f82ce1e3a0ff2a839673afecae6470446f4679bc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dadd8c36_f9e870bc",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-01T09:35:28Z",
       "side": 1,
       "message": "Same here.",
+      "revId": "f82ce1e3a0ff2a839673afecae6470446f4679bc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72a2ef30_f52dbee7",
+        "filename": "vpd-tool/include/tool_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 582,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-02T07:29:54Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "dadd8c36_f9e870bc",
       "revId": "f82ce1e3a0ff2a839673afecae6470446f4679bc",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
