@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b06c2a3_06cf310b",
+        "filename": "vpd-manager/include/manager.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 278,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-03T18:44:48Z",
+      "side": 1,
+      "message": "As this API is exposed by Manager, please mention if chassis is marked to contain system VPD(ibm-specific) then collection will be rejected.",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f41c1ed2_55557fca",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1137,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-03T18:44:48Z",
+      "side": 1,
+      "message": "There should be a check that size of \"l_chassisIdToJsonMap\" should also be 1 else we may default chassis ID 0 to chassis for a system which may have two or more chassis with one as chassis and others as chassis0, chassis1, chassis2 etc.",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a8d3033_e6a1e6a0",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1193,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-03T18:44:48Z",
+      "side": 1,
+      "message": "Since it is not calling any member function of ibm_handler, instead of conditional compilation, OEM specific handler can also be checked for nullptr.",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
