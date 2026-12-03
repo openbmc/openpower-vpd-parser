@@ -514,9 +514,9 @@ types::DbusVariantType Manager::readKeyword(
         std::error_code ec;
 
         // Check if given path is filesystem path
-        if (!std::filesystem::exists(i_fruPath, ec) && (ec))
+        if (!std::filesystem::exists(i_fruPath, ec) || ec)
         {
-            throw std::runtime_error(
+            throw EepromException(
                 "Given file path " + i_fruPath + " not found.");
         }
 
