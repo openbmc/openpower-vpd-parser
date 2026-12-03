@@ -514,10 +514,11 @@ types::DbusVariantType Manager::readKeyword(
         std::error_code ec;
 
         // Check if given path is filesystem path
-        if (!std::filesystem::exists(i_fruPath, ec) && (ec))
+        if (!std::filesystem::exists(i_fruPath, ec) || ec)
         {
-            throw std::runtime_error(
-                "Given file path " + i_fruPath + " not found.");
+            throw EepromException(
+                std::format("Given file path [{}] not found, error: [{}].",
+                            i_fruPath, ec.message()));
         }
 
         std::shared_ptr<vpd::Parser> l_parserObj =
