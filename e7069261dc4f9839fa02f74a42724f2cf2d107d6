@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "04cee581_7e109288",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-03T07:11:21Z",
+      "side": 1,
+      "message": "Merging it as an exception. Required as the ERROR being thrown currently does not map to any SRC in message registry and is logging irrelevant message.",
+      "revId": "e7069261dc4f9839fa02f74a42724f2cf2d107d6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
