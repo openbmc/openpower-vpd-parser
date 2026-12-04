@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7f827112_ce48c22f",
+        "filename": "vpd-manager/include/manager.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 278,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-04T15:33:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0b06c2a3_06cf310b",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f41c1ed2_55557fca",
@@ -37,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3808db56_6759017c",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1137,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-04T15:33:00Z",
+      "side": 1,
+      "message": "As discussed, this will be handled in separate commit in config manager class",
+      "parentUuid": "f41c1ed2_55557fca",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4a8d3033_e6a1e6a0",
         "filename": "vpd-manager/src/manager.cpp",
         "patchSetId": 3
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-03T18:44:48Z",
       "side": 1,
       "message": "Since it is not calling any member function of ibm_handler, instead of conditional compilation, OEM specific handler can also be checked for nullptr.",
+      "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7a24d2d_1782d022",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1193,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-04T15:33:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4a8d3033_e6a1e6a0",
       "revId": "d061db6e7d915c9bcdca28cbcf278a413099cbec",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
