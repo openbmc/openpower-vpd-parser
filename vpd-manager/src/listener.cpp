@@ -293,20 +293,29 @@ void Listener::presentPropertyChangeCallback(
 
             if (*l_present)
             {
-                /* @todo: read error code returned by
-                collectSingleFruVpd and throw appropriate exception to catch
-                block.*/
-                [[maybe_unused]] const auto l_collectResult =
-                    Worker{}.collectSingleFruVpd(
-                        l_chassisJsonResult.value().get(), l_objectPath);
+                const auto l_collectResult = Worker{}.collectSingleFruVpd(
+                    l_chassisJsonResult.value().get(), l_objectPath);
+
+                if (!l_collectResult)
+                {
+                    throw std::runtime_error(std::format(
+                        "FRU VPD collection failed for path {}. Error: {}",
+                        l_objectPath,
+                        commonUtility::getErrCodeMsg(l_collectResult.error())));
+                }
             }
             else
             {
-                /* @todo: read the error code from deleteFruVpd and throw
-         appropriate exception to catch block*/
-                [[maybe_unused]] const auto l_deleteResult =
-                    Worker{}.deleteFruVpd(l_chassisJsonResult.value().get(),
-                                          l_objectPath);
+                const auto l_deleteResult = Worker{}.deleteFruVpd(
+                    l_chassisJsonResult.value().get(), l_objectPath);
+
+                if (!l_deleteResult)
+                {
+                    throw std::runtime_error(std::format(
+                        "FRU VPD deletion failed for path {}. Error: {}",
+                        l_objectPath,
+                        commonUtility::getErrCodeMsg(l_deleteResult.error())));
+                }
             }
         }
         else
