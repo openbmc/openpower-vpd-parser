@@ -22,6 +22,30 @@
       },
       "revId": "0b8670bca422e601d27e01e1e30694fe8c5a1432",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2991749b_69f7d2f6",
+        "filename": "vpd-manager/include/worker.hpp",
+        "patchSetId": 9
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1002186
+      },
+      "writtenOn": "2026-12-04T06:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4779df28_2c331ed4",
+      "range": {
+        "startLine": 97,
+        "startChar": 7,
+        "endLine": 97,
+        "endChar": 62
+      },
+      "revId": "0b8670bca422e601d27e01e1e30694fe8c5a1432",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
