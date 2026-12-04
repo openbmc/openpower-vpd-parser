@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4779df28_2c331ed4",
+        "filename": "vpd-manager/include/worker.hpp",
+        "patchSetId": 9
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-12-04T06:37:34Z",
+      "side": 1,
+      "message": "can update this, as the function is defined as noexcept now",
+      "range": {
+        "startLine": 97,
+        "startChar": 7,
+        "endLine": 97,
+        "endChar": 62
+      },
+      "revId": "0b8670bca422e601d27e01e1e30694fe8c5a1432",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
