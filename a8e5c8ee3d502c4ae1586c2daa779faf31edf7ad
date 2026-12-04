@@ -16,6 +16,24 @@
       "message": "If we are not throwing any error then we should log it else it goes unnoticed?",
       "revId": "a8e5c8ee3d502c4ae1586c2daa779faf31edf7ad",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "507e160c_a3b05bc3",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1002186
+      },
+      "writtenOn": "2026-12-04T05:20:29Z",
+      "side": 1,
+      "message": "`throDbusError` does throw exception. It is a utility method to throw sdbusplus error corresponding to a vpd::error_code.",
+      "parentUuid": "eae47bff_c1dcd6da",
+      "revId": "a8e5c8ee3d502c4ae1586c2daa779faf31edf7ad",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
