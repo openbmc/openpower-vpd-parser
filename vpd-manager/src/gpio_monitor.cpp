@@ -45,10 +45,15 @@ void GpioEventHandler::handleChangeInGpioPin(const bool& isFruPresent)
                     commonUtility::getErrCodeMsg(errCode));
             }
 
-            /* @todo: read the error code from deleteFruVpd and throw
-         appropriate exception to catch block*/
-            [[maybe_unused]] const auto l_deleteResult =
+            const auto l_deleteResult =
                 Worker{}.deleteFruVpd(configJson, invPath);
+
+            if (!l_deleteResult)
+            {
+                throw std::runtime_error(std::format(
+                    "Failed to delete FRU VPD for path {}. Error: {}", invPath,
+                    commonUtility::getErrCodeMsg(l_deleteResult.error())));
+            }
         }
     }
     catch (std::exception& exception)
