@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5aca1b63_b95e5fd8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 14
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-12-07T11:53:36Z",
+      "side": 1,
+      "message": "the method name is deleteSingleFruVpd?",
+      "range": {
+        "startLine": 9,
+        "startChar": 29,
+        "endLine": 9,
+        "endChar": 41
+      },
+      "revId": "ba3d1f7e01cb0607bf3e10bc8a3e1a3872ccc590",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
