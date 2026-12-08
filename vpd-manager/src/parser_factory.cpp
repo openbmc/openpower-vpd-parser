@@ -27,59 +27,59 @@ enum vpdType
 /**
  * @brief API to get the type of VPD.
  *
- * @param[in] i_vpdVector - VPD file content
+ * @param[in] vpdVector - VPD file content
  *
  * @return Type of VPD data, "INVALID_VPD_FORMAT" in case of unknown type.
  */
-static vpdType vpdTypeCheck(const types::BinaryVector& i_vpdVector)
+static vpdType vpdTypeCheck(const types::BinaryVector& vpdVector)
 {
     // The EEPROM-backed vector is read at fixed offsets below (byte 11 for
     // the IPZ tag, bytes 2 and 3 for the SPD type checks). An EEPROM that
     // reports fewer bytes than the largest fixed offset is malformed, not a
     // candidate for any format; reject it before the first index so no
     // branch can read past the end of the data.
-    if (i_vpdVector.size() < (constants::IPZ_DATA_START + 1))
+    if (vpdVector.size() < (constants::IPZ_DATA_START + 1))
     {
         return vpdType::INVALID_VPD_FORMAT;
     }
 
-    if (i_vpdVector[constants::IPZ_DATA_START] == constants::IPZ_DATA_START_TAG)
+    if (vpdVector[constants::IPZ_DATA_START] == constants::IPZ_DATA_START_TAG)
     {
         return vpdType::IPZ_VPD;
     }
-    else if (i_vpdVector[constants::KW_VPD_DATA_START] ==
+    else if (vpdVector[constants::KW_VPD_DATA_START] ==
              constants::KW_VPD_START_TAG)
     {
         return vpdType::KEYWORD_VPD;
     }
-    else if (((i_vpdVector[constants::SPD_BYTE_3] &
+    else if (((vpdVector[constants::SPD_BYTE_3] &
                constants::SPD_BYTE_BIT_0_3_MASK) ==
               constants::SPD_MODULE_TYPE_DDIMM))
     {
-        std::string l_is11SFormat;
-        if (i_vpdVector.size() > (constants::DDIMM_11S_BARCODE_START +
-                                  constants::DDIMM_11S_BARCODE_LEN))
+        std::string is11SFormat;
+        if (vpdVector.size() > (constants::DDIMM_11S_BARCODE_START +
+                                constants::DDIMM_11S_BARCODE_LEN))
         {
             // Read first 3 Bytes to check the 11S bar code format
-            for (uint8_t l_index = 0; l_index < constants::DDIMM_11S_FORMAT_LEN;
-                 l_index++)
+            for (uint8_t byteIndex = 0;
+                 byteIndex < constants::DDIMM_11S_FORMAT_LEN; byteIndex++)
             {
-                l_is11SFormat +=
-                    i_vpdVector[constants::DDIMM_11S_BARCODE_START + l_index];
+                is11SFormat +=
+                    vpdVector[constants::DDIMM_11S_BARCODE_START + byteIndex];
             }
         }
 
-        if (l_is11SFormat.compare(constants::DDIMM_11S_BARCODE_START_TAG) == 0)
+        if (is11SFormat.compare(constants::DDIMM_11S_BARCODE_START_TAG) == 0)
         {
             // DDIMM memory VPD format
-            if ((i_vpdVector[constants::SPD_BYTE_2] &
-                 constants::SPD_BYTE_MASK) == constants::SPD_DRAM_TYPE_DDR5)
+            if ((vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
+                constants::SPD_DRAM_TYPE_DDR5)
             {
                 return vpdType::DDR5_DDIMM_MEMORY_VPD;
             }
 
-            if ((i_vpdVector[constants::SPD_BYTE_2] &
-                 constants::SPD_BYTE_MASK) == constants::SPD_DRAM_TYPE_DDR4)
+            if ((vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
+                constants::SPD_DRAM_TYPE_DDR4)
             {
                 return vpdType::DDR4_DDIMM_MEMORY_VPD;
             }
@@ -89,13 +89,13 @@ static vpdType vpdTypeCheck(const types::BinaryVector& i_vpdVector)
             "11S format is not found in the DDIMM VPD.");
         return vpdType::INVALID_VPD_FORMAT;
     }
-    else if ((i_vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
+    else if ((vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
              constants::SPD_DRAM_TYPE_DDR5)
     {
         // ISDIMM memory VPD format
         return vpdType::DDR5_ISDIMM_MEMORY_VPD;
     }
-    else if ((i_vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
+    else if ((vpdVector[constants::SPD_BYTE_2] & constants::SPD_BYTE_MASK) ==
              constants::SPD_DRAM_TYPE_DDR4)
     {
         // ISDIMM memory VPD format
@@ -106,35 +106,34 @@ static vpdType vpdTypeCheck(const types::BinaryVector& i_vpdVector)
 }
 
 std::shared_ptr<ParserInterface> ParserFactory::getParser(
-    const types::BinaryVector& i_vpdVector, const std::string& i_vpdFilePath,
-    size_t i_vpdStartOffset)
+    const types::BinaryVector& vpdVector, const std::string& vpdFilePath,
+    size_t vpdStartOffset)
 {
-    if (i_vpdVector.empty())
+    if (vpdVector.empty())
     {
         throw std::runtime_error(std::string(__FUNCTION__) +
                                  "Empty VPD vector passed to parser factory");
     }
 
-    vpdType l_type = vpdTypeCheck(i_vpdVector);
+    vpdType type = vpdTypeCheck(vpdVector);
 
-    switch (l_type)
+    switch (type)
     {
         case vpdType::IPZ_VPD:
         {
-            return std::make_shared<IpzVpdParser>(i_vpdVector, i_vpdFilePath,
-                                                  i_vpdStartOffset);
+            return std::make_shared<IpzVpdParser>(vpdVector, vpdFilePath,
+                                                  vpdStartOffset);
         }
 
         case vpdType::KEYWORD_VPD:
         {
-            return std::make_shared<KeywordVpdParser>(i_vpdVector,
-                                                      i_vpdFilePath);
+            return std::make_shared<KeywordVpdParser>(vpdVector, vpdFilePath);
         }
 
         case vpdType::DDR5_DDIMM_MEMORY_VPD:
         case vpdType::DDR4_DDIMM_MEMORY_VPD:
         {
-            return std::make_shared<DdimmVpdParser>(i_vpdVector);
+            return std::make_shared<DdimmVpdParser>(vpdVector);
         }
 
         case vpdType::DDR4_ISDIMM_MEMORY_VPD:
@@ -142,8 +141,8 @@ std::shared_ptr<ParserInterface> ParserFactory::getParser(
         {
             // return shared pointer to class object.
             Logger::getLoggerInstance()->logMessage(
-                "ISDIMM parser selected for VPD path: " + i_vpdFilePath);
-            return std::make_shared<JedecSpdParser>(i_vpdVector);
+                "ISDIMM parser selected for VPD path: " + vpdFilePath);
+            return std::make_shared<JedecSpdParser>(vpdVector);
         }
 
         default:

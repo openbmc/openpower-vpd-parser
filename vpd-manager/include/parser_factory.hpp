@@ -9,7 +9,7 @@
 namespace vpd
 {
 /**
- * @brief Factory calss to instantiate concrete parser class.
+ * @brief Factory class to instantiate concrete parser class.
  *
  * This class should be used to instantiate an instance of parser class based
  * on the type of vpd file.
@@ -36,15 +36,15 @@ class ParserFactory
      * Note: API throws DataException in case vpd type check fails for any
      * unknown type. Caller responsibility to handle the exception.
      *
-     * @param[in] i_vpdVector - vpd file content to check for the type.
-     * @param[in] i_vpdFilePath - FRU EEPROM path.
-     * @param[in] i_vpdStartOffset - Offset from where VPD starts in the VPD
+     * @param[in] vpdVector - vpd file content to check for the type.
+     * @param[in] vpdFilePath - FRU EEPROM path.
+     * @param[in] vpdStartOffset - Offset from where VPD starts in the VPD
      * file.
      *
      * @return - Pointer to concrete parser class object.
      */
     static std::shared_ptr<ParserInterface> getParser(
-        const types::BinaryVector& i_vpdVector,
-        const std::string& i_vpdFilePath, size_t i_vpdStartOffset);
+        const types::BinaryVector& vpdVector, const std::string& vpdFilePath,
+        size_t vpdStartOffset);
 };
 } // namespace vpd
