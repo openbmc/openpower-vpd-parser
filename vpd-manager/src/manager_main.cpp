@@ -20,9 +20,9 @@ int main(int, char**)
 {
     try
     {
-        auto io_con = std::make_shared<boost::asio::io_context>();
+        auto ioContext = std::make_shared<boost::asio::io_context>();
         auto connection =
-            std::make_shared<sdbusplus::asio::connection>(*io_con);
+            std::make_shared<sdbusplus::asio::connection>(*ioContext);
         auto server = sdbusplus::asio::object_server(connection);
 
         std::shared_ptr<sdbusplus::asio::dbus_interface> interface =
@@ -33,7 +33,7 @@ int main(int, char**)
                                  vpd::constants::vpdCollectionInterface);
 
         auto vpdManager = std::make_shared<vpd::Manager>(
-            io_con, interface, progressInf, connection);
+            ioContext, interface, progressInf, connection);
 
         // TODO: Take this under conditional compilation for IBM
         [[maybe_unused]] auto biosHandler =
@@ -50,19 +50,19 @@ int main(int, char**)
         connection->request_name(BUSNAME);
 
         // Start event loop.
-        io_con->run();
+        ioContext->run();
 
         exit(EXIT_SUCCESS);
     }
-    catch (const std::exception& l_ex)
+    catch (const std::exception& exception)
     {
         vpd::Logger::getLoggerInstance()->logMessage(
             "VPD-Manager service failed to start.");
         vpd::EventLogger::createSyncPel(
-            vpd::EventLogger::getErrorType(l_ex),
+            vpd::EventLogger::getErrorType(exception),
             vpd::types::SeverityType::Critical, __FILE__, __FUNCTION__, 0,
-            vpd::EventLogger::getErrorMsg(l_ex), std::nullopt, std::nullopt,
-            std::nullopt, std::nullopt);
+            vpd::EventLogger::getErrorMsg(exception), std::nullopt,
+            std::nullopt, std::nullopt, std::nullopt);
     }
     exit(EXIT_FAILURE);
 }
