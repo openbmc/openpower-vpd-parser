@@ -16,6 +16,24 @@
       "message": "Why is missing in the comment message. Please add some context related to the change.",
       "revId": "637236c13f6345efaa19250c0441071cedf3a0af",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaf9fa62_07c597e4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-09T04:40:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c25051ae_04e24937",
+      "revId": "637236c13f6345efaa19250c0441071cedf3a0af",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
