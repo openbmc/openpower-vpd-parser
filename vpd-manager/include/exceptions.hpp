@@ -29,7 +29,7 @@ class Exception : public std::runtime_error
      *  @param[in] msg - Information w.r.t exception.
      */
     explicit Exception(const std::string& msg) :
-        std::runtime_error(msg), m_errMsg(msg)
+        std::runtime_error(msg), errMsg(msg)
     {}
 
     /** @brief inline method to return exception string.
@@ -38,14 +38,14 @@ class Exception : public std::runtime_error
      */
     inline const char* what() const noexcept override
     {
-        return m_errMsg.c_str();
+        return errMsg.c_str();
     }
 
     // TODO: Create getErrorType api by defining VPD default error type
 
   private:
     /** @brief string to hold the reason of exception */
-    std::string m_errMsg;
+    std::string errMsg;
 
 }; // class Exception
 
@@ -135,7 +135,7 @@ class JsonException : public Exception
      *  @param[in] path - Json path
      */
     JsonException(const std::string& msg, const std::string& path) :
-        Exception(msg), m_jsonPath(path)
+        Exception(msg), jsonPath(path)
     {}
 
     /** @brief constructor
@@ -149,7 +149,7 @@ class JsonException : public Exception
      */
     inline std::string getJsonPath() const
     {
-        return m_jsonPath;
+        return jsonPath;
     }
 
     /** @brief Method to get error type
@@ -164,7 +164,7 @@ class JsonException : public Exception
 
   private:
     /** To hold the path of Json that failed*/
-    std::string m_jsonPath;
+    std::string jsonPath;
 
 }; // class JSonException
 
