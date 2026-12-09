@@ -49,7 +49,7 @@ int main(int argc, char** argv)
         CLI11_PARSE(app, argc, argv);
 
         vpd::Logger::getLoggerInstance()->logMessage(
-            "VPD file path received" + vpdFilePath);
+            "VPD file path received: " + vpdFilePath);
 
         // VPD file path is a mandatory parameter to execute any parser.
         if (vpdFilePath.empty())
@@ -66,22 +66,22 @@ int main(int argc, char** argv)
             vpd::Logger::getLoggerInstance()->logMessage(
                 "Processing with config file - " + configFilePath);
 
-            uint16_t l_errCode{0};
+            uint16_t errCode{0};
             nlohmann::json json =
-                vpd::jsonUtility::getParsedJson(configFilePath, l_errCode);
+                vpd::jsonUtility::getParsedJson(configFilePath, errCode);
 
-            if (l_errCode)
+            if (errCode)
             {
                 throw std::runtime_error(std::format(
                     "JSON parsing for {} failed. reason: {}", configFilePath,
-                    vpd::commonUtility::getErrCodeMsg(l_errCode)));
+                    vpd::commonUtility::getErrCodeMsg(errCode)));
             }
 
             std::shared_ptr<vpd::Worker> objWorker =
                 std::make_shared<vpd::Worker>();
-            bool l_presenceState = false;
+            bool presenceState = false;
             parsedVpdDataMap = objWorker->parseVpdFile(json, vpdFilePath, false,
-                                                       l_presenceState);
+                                                       presenceState);
 
             // Based on requirement, call appropriate public API of worker class
             /*If required to publish the FRU data on Dbus*/
