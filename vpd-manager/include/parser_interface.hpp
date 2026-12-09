@@ -48,7 +48,7 @@ class ParserInterface
      * redefined at derived classes to implement write according to the type of
      * VPD.
      *
-     * @param[in] i_paramsToWriteData - Data required to perform write.
+     * @param[in] paramsToWriteData - Data required to perform write.
      *
      * @throw May throw exception depending on the implementation of derived
      * methods.
@@ -56,9 +56,9 @@ class ParserInterface
      * failure returns -1.
      */
     virtual int writeKeywordOnHardware(
-        const types::WriteVpdParams i_paramsToWriteData)
+        const types::WriteVpdParams paramsToWriteData)
     {
-        (void)i_paramsToWriteData;
+        (void)paramsToWriteData;
         return -1;
     }
 
@@ -71,14 +71,14 @@ class ParserInterface
      * redefined at derived classes to implement VPD comparison according to the
      * type of VPD.
      *
-     * @param[in] i_redundantParser - Shared pointer to redundant parser
+     * @param[in] redundantParser - Shared pointer to redundant parser
      * instance.
      *
      * @return true if all corresponding VPD fields match; false otherwise.
      */
     virtual bool compareData(
         [[maybe_unused]] const std::shared_ptr<vpd::ParserInterface>&
-            i_redundantParser) noexcept
+            redundantParser) noexcept
     {
         // @todo Add the appropriate implementation for KeywordVpdParser class.
         Logger::getLoggerInstance()->logMessage(
