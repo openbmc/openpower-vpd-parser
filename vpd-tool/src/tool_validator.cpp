@@ -48,6 +48,26 @@ int Validator::checkOptionValuePair(
     return constants::SUCCESS;
 }
 
+int Validator::checkCollectionStatus() const
+{
+    const auto vpdCollectionStatus = utils::getCollectionStatus();
+
+    if (!vpdCollectionStatus.has_value())
+    {
+        return static_cast<int>(vpdCollectionStatus.error());
+    }
+
+    if (vpdCollectionStatus.value() == constants::vpdCollectionInProgress)
+    {
+        std::cout
+            << "VPD collection is currently in progress, vpd-tool operations are blocked while the collection is in progress."
+            << std::endl;
+        return static_cast<int>(ErrorCode::NOT_ALLOWED);
+    }
+
+    return constants::SUCCESS;
+}
+
 int Validator::validate(
     const CLI::Option* objectOption, const std::string& vpdPath,
     const CLI::Option* recordOption, const std::string& recordName,
@@ -55,9 +75,10 @@ int Validator::validate(
     const CLI::Option* fileOption, const std::string& filePath,
     const CLI::Option* chassisOption, const std::optional<int>& chassisId) const
 {
-    // TODO: Move the VPD collection status check from
-    // vpd_tool_main.cpp to this API, as all validation logic
-    // should be handled by the Validator class.
+    if (auto rc = checkCollectionStatus(); rc != constants::SUCCESS)
+    {
+        return rc;
+    }
 
     return checkOptionValuePair(objectOption, vpdPath, recordOption, recordName,
                                 keywordOption, keywordName, fileOption,

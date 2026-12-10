@@ -1399,5 +1399,50 @@ inline std::expected<bool, ErrorCode> setAndValidateUbootVar(
         return std::unexpected(ErrorCode::STANDARD_EXCEPTION);
     }
 }
+
+/**
+ * @brief API to get the overall VPD collection status.
+ *
+ * This API reads the collection status property published by VPD manager.
+ *
+ * @return std::expected<std::string, ErrorCode> On success, collection status
+ * string. Corresponding error code in case of failure.
+ */
+inline std::expected<std::string, ErrorCode> getCollectionStatus() noexcept
+{
+    try
+    {
+        const auto l_status = readDbusProperty(
+            constants::vpdManagerService, constants::vpdManagerObjectPath,
+            constants::vpdCollectionInterface,
+            constants::vpdCollectionStatusProperty);
+
+        if (!l_status)
+        {
+            std::cerr << "Failed to read VPD collection status property"
+                      << std::endl;
+            return std::unexpected(l_status.error());
+        }
+
+        if (const auto* l_value = std::get_if<std::string>(&l_status.value()))
+        {
+            return *l_value;
+        }
+
+        std::cerr
+            << "Received invalid type for VPD collection status from DBus."
+            << std::endl;
+        return std::unexpected(ErrorCode::DBUS_TYPE_MISMATCH);
+    }
+    catch (const std::exception& l_ex)
+    {
+        std::cerr << std::format(
+                         "Failed to get VPD collection status, reason : {}",
+                         l_ex.what())
+                  << std::endl;
+        return std::unexpected(ErrorCode::STANDARD_EXCEPTION);
+    }
+}
+
 } // namespace utils
 } // namespace vpd
