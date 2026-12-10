@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6ddf439_1f1f355e",
+        "filename": "vpd-manager/src/manager.cpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 1178,
+      "author": {
+        "id": 1003161
+      },
+      "writtenOn": "2026-12-10T05:41:56Z",
+      "side": 1,
+      "message": "Can we club the else cases - like \n\nif (i_chassisId \u003d\u003d constants::VALUE_0)\n{\n         const auto l_chassisItr \u003d l_chassisIdToJsonMap.find(\"chassis\");\n         if (l_chassisItr !\u003d l_chassisIdToJsonMap.end())\n         {\n             l_chassisIdStr \u003d \"chassis\";\n         }\n}\n\nif(l_chassisIdStr.empty())\n{\n// for all other cases \n}\n\nthis will reduce the number of lines and indendations",
+      "range": {
+        "startLine": 1166,
+        "startChar": 11,
+        "endLine": 1178,
+        "endChar": 9
+      },
+      "revId": "e34f48305c3e59bcd9e169b25958899a52ef08dd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
