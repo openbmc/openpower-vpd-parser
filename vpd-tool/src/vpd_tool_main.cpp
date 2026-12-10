@@ -302,33 +302,6 @@ int main(int argc, char** argv)
         return static_cast<int>(vpd::ErrorCode::CLI_PARSE_ERROR);
     }
 
-    const auto l_vpdCollectionStatus = vpd::utils::readDbusProperty(
-        vpd::constants::vpdManagerService, vpd::constants::vpdManagerObjectPath,
-        vpd::constants::vpdCollectionInterface,
-        vpd::constants::vpdCollectionStatusProperty);
-
-    if (!l_vpdCollectionStatus.has_value())
-    {
-        std::cerr << "Failed to read VPD collection status property"
-                  << std::endl;
-        return static_cast<int>(l_vpdCollectionStatus.error());
-    }
-
-    if (!std::get_if<std::string>(&l_vpdCollectionStatus.value()))
-    {
-        std::cerr << "Received invalid type from DBus." << std::endl;
-        return static_cast<int>(vpd::ErrorCode::DBUS_TYPE_MISMATCH);
-    }
-
-    if (*std::get_if<std::string>(&l_vpdCollectionStatus.value()) ==
-        vpd::constants::vpdCollectionInProgress)
-    {
-        std::cout
-            << "VPD collection is currently in progress, vpd-tool operations are blocked while the collection is in progress."
-            << std::endl;
-        return static_cast<int>(vpd::ErrorCode::NOT_ALLOWED);
-    }
-
     vpd::Validator l_validator;
 
     if (auto l_rc = l_validator.validate(

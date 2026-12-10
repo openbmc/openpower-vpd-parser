@@ -75,5 +75,16 @@ class Validator
         const CLI::Option* fileOption, const std::string& filePath,
         const CLI::Option* chassisOption,
         const std::optional<int>& chassisId) const;
+
+    /**
+     * @brief Checks if the VPD collection is currently in progress.
+     *
+     * If the collection is in progress, any subsequent VPD operations are
+     * blocked.
+     *
+     * @return SUCCESS if the collection is not in progress, otherwise
+     * appropriate error code.
+     */
+    int checkCollectionStatus() const;
 };
 } // namespace vpd
