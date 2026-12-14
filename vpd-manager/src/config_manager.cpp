@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <set>
 
 namespace vpd
 {
@@ -441,7 +442,7 @@ std::expected<std::string, error_code>
     {
         const std::string inventoryPath{fruJsonObj.value("inventoryPath", "")};
 
-        Logger::getLoggerInstance()->logMessage(std::format(
+        Logger::getLoiggerInstance()->logMessage(std::format(
             "Failed to get unexpanded location code for FRU: {}. Error: {}",
             inventoryPath, ex.what()));
 
@@ -503,6 +504,8 @@ void ConfigManager::JsonValidator::validateConfigJson(
 
     // Validate each FRU entry in "frus"
     const auto& frus = jsonObj["frus"];
+    std::set<std::string> chassisIds;
+
     for (const auto& [eepromPath, fruArray] : frus.items())
     {
         // Check if FRU value is an array
@@ -536,7 +539,35 @@ void ConfigManager::JsonValidator::validateConfigJson(
 
             // Validate sub-FRU structure
             validateSubFruJson(subFru, eepromPath, i);
+
+            // Extract chassis ID from the inventory path and collect it
+            uint16_t errCode{constants::VALUE_0};
+            const auto chassisId = vpdSpecificUtility::getChassisId(
+                subFru["inventoryPath"].get<std::string>(), errCode);
+
+            if (errCode != constants::VALUE_0)
+            {
+                logger->logMessage(std::format(
+                    "Failed to extract chassis ID from inventory path {}. Error: {}",
+                    subFru["inventoryPath"].get<std::string>(),
+                    commonUtility::getErrCodeMsg(errCode)));
+            }
+
+            if (!chassisId.empty())
+            {
+                chassisIds.insert(chassisId);
+            }
         }
+    }
+
+    // A single chassis system may use "chassis" without a number. In a multi
+    // chassis system, "chassis" is not valid and must always have a number.
+    if (chassisIds.size() > constants::VALUE_1 &&
+        chassisIds.contains("chassis"))
+    {
+        throw JsonException{
+            "JSON validation failed: multi-chassis systems must use a numbered "
+            "chassis ID in every chassis inventory path"};
     }
 }
 
