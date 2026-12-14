@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <set>
 
 namespace vpd
 {
@@ -503,6 +504,7 @@ void ConfigManager::JsonValidator::validateConfigJson(
 
     // Validate each FRU entry in "frus"
     const auto& frus = jsonObj["frus"];
+    std::set<std::string> chassisIds;
     for (const auto& [eepromPath, fruArray] : frus.items())
     {
         // Check if FRU value is an array
@@ -536,7 +538,26 @@ void ConfigManager::JsonValidator::validateConfigJson(
 
             // Validate sub-FRU structure
             validateSubFruJson(subFru, eepromPath, i);
+
+            // Extract chassis ID from the inventory path and collect it
+            uint16_t errCode{constants::VALUE_0};
+            const auto chassisId = vpdSpecificUtility::getChassisId(
+                subFru["inventoryPath"].get<std::string>(), errCode);
+            if (!chassisId.empty())
+            {
+                chassisIds.insert(chassisId);
+            }
         }
+    }
+
+    // One chassis ID means a single chassis system, more than one means a
+    // multi chassis system. "chassis" without a number is invalid in the latter.
+    if (chassisIds.size() > constants::VALUE_1 &&
+        chassisIds.contains("chassis"))
+    {
+        throw JsonException{
+            "JSON validation failed: multi-chassis systems must use a numbered "
+            "chassis ID in every chassis inventory path"};
     }
 }
 
