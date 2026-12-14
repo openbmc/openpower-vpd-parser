@@ -86,6 +86,9 @@ void ConfigManager::loadJson(const std::string& sysConfigJsonPath)
 
     buildConfigMaps();
 
+    // Validate the chassis IDs found in inventory paths
+    validateChassisIds();
+
     // Validate the chassis-specific JSONs
     validateChassisSpecificJsons();
 }
@@ -446,6 +449,19 @@ std::expected<std::string, error_code>
             inventoryPath, ex.what()));
 
         return std::unexpected(error_code::STANDARD_EXCEPTION);
+    }
+}
+
+void ConfigManager::validateChassisIds() const
+{
+    // A single chassis system may use "chassis" without a number. In a multi
+    // chassis system, "chassis" is not valid and must always have a number.
+    if (chassisIdToJsonMap.size() > constants::VALUE_1 &&
+        chassisIdToJsonMap.contains("chassis"))
+    {
+        throw JsonException{
+            "JSON validation failed: multi-chassis systems must use a numbered "
+            "chassis ID in every chassis inventory path"};
     }
 }
 

@@ -341,6 +341,19 @@ class ConfigManager final
             const nlohmann::json& fruJsonObj) noexcept;
 
     /**
+     * @brief API to validate chassis IDs found in inventory paths
+     *
+     * In a multi chassis system, "chassis" is not a valid chassis ID and must
+     * always have a number associated with it (e.g. "chassis1"). This API
+     * checks the chassis ID to JSON map built by buildConfigMaps(). If it has
+     * more than one entry and any entry is "chassis" without a number,
+     * validation fails.
+     *
+     * @throw JsonException if validation fails
+     */
+    void validateChassisIds() const;
+
+    /**
      * @brief API to validate chassis specific JSONs
      *
      * This API validates chassis specific JSONs which are held in the chassis
