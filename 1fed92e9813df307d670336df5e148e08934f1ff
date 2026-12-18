@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8305ac9_b911a665",
+        "filename": "vpd-manager/oem-handler/ibm_handler.cpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 815,
+      "author": {
+        "id": 1001932
+      },
+      "writtenOn": "2026-12-18T04:31:04Z",
+      "side": 1,
+      "message": "if the system interface hosts only system interface, then motherboard interface should be removed ?",
+      "revId": "1fed92e9813df307d670336df5e148e08934f1ff",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
