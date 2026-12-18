@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f667928_d6d79f25",
+        "filename": "vpd-manager/oem-handler/ibm_handler.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 812,
+      "author": {
+        "id": 1001932
+      },
+      "writtenOn": "2026-12-18T05:53:02Z",
+      "side": 1,
+      "message": "should this be a comment ?",
+      "revId": "48ac46845fbb7f6e83bd35f022c54def2d7d87f8",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
