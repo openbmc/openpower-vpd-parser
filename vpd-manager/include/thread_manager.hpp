@@ -71,6 +71,25 @@ class ThreadManager
      */
     void collectAllFruVpd();
 
+    /**
+     * @brief Trigger multi-threaded VPD collection for FRUs of a specific chassis
+     *
+     * This API first collects the VPD of the chassis motherboard EEPROM. Only
+     * if the motherboard EEPROM is present and its VPD collection succeeds,
+     * it spawns threads to collect VPD for all other FRUs belonging to the
+     * provided chassis in parallel.
+     *
+     * @param[in] chassisEepromPath - Motherboard EEPROM path of the chassis.
+     * @param[in] chassisJson - Chassis-specific JSON configuration containing
+     *                          the FRU list.
+     *
+     * @return true if the collection was successfully initiated, false
+     * otherwise. This does not indicate the VPD collection status of the
+     * chassis or its FRUs.
+     */
+    bool collectAllFruVpdByChassis(const std::string& chassisEepromPath,
+                                   const nlohmann::json& chassisJson) noexcept;
+
   private:
     /**
      * @brief Context structure for FRU collection thread pool
@@ -252,7 +271,8 @@ class ThreadManager
      * configuration and work-distribution state.
      */
     void processFruCollection(
-        const std::shared_ptr<FruThreadContext>& fruThreadContext) noexcept;
+        const std::shared_ptr<FruThreadContext>& fruThreadContext,
+        const bool isOverallCollection = true) noexcept;
 
     /**
      * @brief Get next FRU path from shared context

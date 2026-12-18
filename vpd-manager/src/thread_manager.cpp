@@ -212,6 +212,110 @@ void ThreadManager::collectAllFruVpd()
     }
 }
 
+bool ThreadManager::collectAllFruVpdByChassis(
+    const std::string& chassisEepromPath,
+    const nlohmann::json& chassisJson) noexcept
+{
+    if (chassisEepromPath.empty())
+    {
+        logger->logMessage(
+            "Chassis motherboard EEPROM path is empty. "
+            "Skipping FRU VPD collection.",
+            PlaceHolder::COLLECTION);
+        return false;
+    }
+
+    try
+    {
+        if (chassisJson.empty() || !chassisJson.contains("frus") ||
+            !chassisJson["frus"].is_object() || chassisJson["frus"].empty())
+        {
+            logger->logMessage(
+                "Chassis JSON is empty or does not contain a valid FRUs list. "
+                "Skipping FRU VPD collection.",
+                PlaceHolder::COLLECTION);
+            return false;
+        }
+
+        // Collect the chassis motherboard VPD first in a separate thread, so
+        // that the caller is not blocked. FRUs of the chassis are collected
+        // only if the motherboard EEPROM is present and its collection is
+        // successful.
+        std::thread{[this, chassisEepromPath, chassisJson]() {
+            // Exceptions can't propagate out of a thread, so handle them here.
+            try
+            {
+                uint16_t errCode = 0;
+                auto [isPresent, collectionStatus] = Worker{}.collectFruVpd(
+                    chassisEepromPath, chassisJson, errCode);
+
+                if (!isPresent ||
+                    collectionStatus != constants::vpdCollectionCompleted)
+                {
+                    logger->logMessage(
+                        std::format(
+                            "Chassis motherboard EEPROM [{}] present: {}, "
+                            "collection status: {}, error code: {}. "
+                            "Skipping FRUs collection.",
+                            chassisEepromPath, isPresent, collectionStatus,
+                            errCode),
+                        PlaceHolder::COLLECTION);
+                    return;
+                }
+
+                auto fruThreadContext = std::make_shared<FruThreadContext>(
+                    chassisEepromPath, chassisJson);
+
+                const size_t maxThreads = std::min<size_t>(
+                    constants::MAX_THREADS, chassisJson["frus"].size());
+
+                for (size_t index = 0; index < maxThreads; ++index)
+                {
+                    try
+                    {
+                        std::thread([this, fruThreadContext]() {
+                            processFruCollection(fruThreadContext, false);
+                        }).detach();
+                    }
+                    catch (const std::exception& ex)
+                    {
+                        logger->logMessage(std::format(
+                            "Failed to launch FRU collection thread #{}, error: {}",
+                            index + 1, ex.what()));
+                    }
+                }
+
+                logger->logMessage(
+                    std::format(
+                        "Chassis FRU VPD collection initiated with {} threads for {} FRUs.",
+                        maxThreads, chassisJson["frus"].size()),
+                    PlaceHolder::COLLECTION);
+            }
+            catch (const std::exception& ex)
+            {
+                logger->logMessage(std::format(
+                    "Chassis FRU VPD collection failed for EEPROM [{}], error: {}",
+                    chassisEepromPath, ex.what()));
+            }
+        }}.detach();
+
+        return true;
+    }
+    catch (const std::exception& ex)
+    {
+        logger->logMessage(
+            std::format(
+                "Chassis FRU VPD collection failed with exception: {}, Type: {}",
+                ex.what(), typeid(ex).name()),
+            PlaceHolder::PEL,
+            types::PelInfoTuple{types::ErrorType::InternalFailure,
+                                types::SeverityType::Critical, 0, std::nullopt,
+                                std::nullopt, std::nullopt, std::nullopt,
+                                std::nullopt});
+    }
+    return false;
+}
+
 void ThreadManager::updateSystemView(const std::string& chassisId,
                                      const std::string& eepromPath,
                                      const bool isPresent) noexcept
@@ -388,7 +492,8 @@ void ThreadManager::launchFruCollectionPool(
 }
 
 void ThreadManager::processFruCollection(
-    const std::shared_ptr<FruThreadContext>& fruThreadContext) noexcept
+    const std::shared_ptr<FruThreadContext>& fruThreadContext,
+    const bool isOverallCollection) noexcept
 {
     if (!fruThreadContext)
     {
@@ -414,11 +519,14 @@ void ThreadManager::processFruCollection(
                 fruPath, fruThreadContext->chassisJson, errCode);
 
             // Update FRU count and notify waiting thread
-            if (frusCount > 0)
+            if (isOverallCollection)
             {
-                --frusCount;
+                if (frusCount > 0)
+                {
+                    --frusCount;
+                }
+                completionCv.notify_one();
             }
-            completionCv.notify_one();
         }
     }
     catch (const std::exception& ex)

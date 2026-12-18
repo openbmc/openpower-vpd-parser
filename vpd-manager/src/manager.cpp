@@ -1231,10 +1231,24 @@ bool Manager::collectAllFruVpdByChassis(const size_t i_chassisId)
             "CollectAllFRUVPDByChassis requested for chassis ID " +
             std::to_string(i_chassisId) + " [" + l_chassisIdStr + "].");
 
-        // @todo: Add ThreadManager API for single chassis FRU VPD collection
-        // and invoke it here with chassisIdStr and its corresponding
-        // chassisJson.
-        return true;
+        const auto l_chassisItr = l_chassisIdToJsonMap.find(l_chassisIdStr);
+        if (l_chassisItr == l_chassisIdToJsonMap.end())
+        {
+            throw std::runtime_error(
+                "Chassis JSON not found for chassis ID [" + l_chassisIdStr +
+                "]. Cannot collect FRU VPD.");
+        }
+
+        if (m_threadManager.get() != nullptr)
+        {
+            return m_threadManager->collectAllFruVpdByChassis(
+                l_chassisEepromPath, l_chassisItr->second);
+        }
+        else
+        {
+            throw std::runtime_error(
+                "ThreadManager is not instantiated for FRU VPD collection");
+        }
     }
     catch (const types::DbusNotAllowed&)
     {
