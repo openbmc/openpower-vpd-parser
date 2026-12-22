@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7579c0d0_5c161f0f",
+        "filename": "vpd-tool/include/tool_validator.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-22T15:56:22Z",
+      "side": 1,
+      "message": "As discussed, keeping this API as private to this class. Defined new API in utility file to get collection status.",
+      "parentUuid": "c28b35f6_35bcf004",
+      "revId": "26d31ea0fc013070066bec9d0874444e04a513c2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "fe2667d2_1941ad12",
         "filename": "vpd-tool/src/tool_validator.cpp",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-22T06:12:59Z",
       "side": 1,
       "message": "This API should just check and return the collection status. Caller should take a call to proceed or exit.",
+      "revId": "26d31ea0fc013070066bec9d0874444e04a513c2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d747495_e4fa9ac2",
+        "filename": "vpd-tool/src/tool_validator.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1001845
+      },
+      "writtenOn": "2026-12-22T15:56:22Z",
+      "side": 1,
+      "message": "As discussed introduced new API getCollectionStatus in utility file and validating the collection status here.",
+      "parentUuid": "fe2667d2_1941ad12",
       "revId": "26d31ea0fc013070066bec9d0874444e04a513c2",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
