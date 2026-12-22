@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c28b35f6_35bcf004",
+        "filename": "vpd-tool/include/tool_validator.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-22T06:12:59Z",
+      "side": 1,
+      "message": "Collection status can be used for verification at multiple stages, Keep it as a public function so that can be called whenever required?",
+      "revId": "26d31ea0fc013070066bec9d0874444e04a513c2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe2667d2_1941ad12",
+        "filename": "vpd-tool/src/tool_validator.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1000522
+      },
+      "writtenOn": "2026-12-22T06:12:59Z",
+      "side": 1,
+      "message": "This API should just check and return the collection status. Caller should take a call to proceed or exit.",
+      "revId": "26d31ea0fc013070066bec9d0874444e04a513c2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
