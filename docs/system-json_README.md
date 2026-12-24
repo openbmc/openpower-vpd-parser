@@ -12,7 +12,13 @@ The smallest valid system JSON has a `frus` section with one EEPROM path and one
 inventory object for it. Each inventory object needs only two fields; every
 other field is optional.
 
-- **inventoryPath** - The D-Bus object path published for this FRU.
+- **inventoryPath** - The D-Bus object path published for this FRU. In a
+  multi-chassis system, the chassis inventory path and the `chassis` substring
+  in all other inventory paths must always have an id associated with it to
+  distinguish the chassis (for example `chassis0`, `chassis1`). A path with only
+  `chassis` and no id is invalid in a multi-chassis system, and the config
+  manager fails on it. On a single-chassis system, the id is optional and
+  `chassis` can be used without it.
 - **serviceName** - The D-Bus service that hosts `inventoryPath`. Currently only
   Phosphor Inventory Manager (PIM), `xyz.openbmc_project.Inventory.Manager`, is
   supported.
@@ -157,7 +163,14 @@ Base and child FRUs use the same fields.
 
 ### Mandatory fields
 
-- **inventoryPath** - String. Inventory object path. It is mandatory field.
+- **inventoryPath** - String. Inventory object path. It is mandatory field. In a
+  multi-chassis system, the chassis inventory path and the `chassis` substring
+  in every other inventory path must always carry a chassis id (for example
+  `/xyz/openbmc_project/inventory/system/chassis0` or
+  `/xyz/openbmc_project/inventory/system/chassis1/motherboard`). A bare
+  `chassis` with no id is invalid in a multi-chassis system and the config
+  manager fails on it. On a single-chassis system, the id is optional and
+  `chassis` can be used without it.
 - **serviceName** - String. Name of the service hosting the inventory object. It
   is mandatory field.
 
